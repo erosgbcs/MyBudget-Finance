@@ -244,6 +244,18 @@
         <div class="tab-content" id="tab-savings">
             <section class="savings-hero"><div class="savings-hero-copy"><span class="eyebrow">LEVEL UP YOUR MONEY HABITS</span><h2>Every peso gets you closer.</h2><p>Set a target, keep your streak alive, and celebrate every milestone.</p></div><div class="savings-hero-icon">🌱</div>
                 <div class="savings-hero-stats"><div><strong id="savings-total-saved">₱0.00</strong><span>Total saved</span></div><div><strong id="savings-total-goals">0</strong><span>Goals</span></div><div><strong id="savings-total-days">0</strong><span>Days saving</span></div></div></section>
+            <section class="savings-challenge-card" id="savings-challenge-card" aria-labelledby="savings-challenge-title">
+                <div class="challenge-heading">
+                    <div><span class="challenge-eyebrow">YOUR JOURNEY</span><h2 id="savings-challenge-title">Savings challenge</h2></div>
+                    <span class="challenge-count" id="challenge-count">0 / 15</span>
+                </div>
+                <p class="challenge-description" id="challenge-description">Choose a savings goal to build a daily challenge automatically.</p>
+                <label class="challenge-goal-label" for="challenge-goal-select">Savings goal</label>
+                <select id="challenge-goal-select" class="challenge-goal-select" aria-label="Choose savings goal"></select>
+                <div class="challenge-days" id="challenge-days" aria-label="Savings goal daily challenge"></div>
+                <div class="challenge-legend"><span><i class="legend-dot saved"></i>Saved</span><span><i class="legend-dot pending"></i>Not yet</span></div>
+                <div class="challenge-actions"><span id="challenge-status">Start building your savings habit, one day at a time.</span><button type="button" class="btn btn-small" id="challenge-start">Start challenge</button></div>
+            </section>
             <div class="savings-achievement-row" id="savings-achievements"><span class="achievement-chip">🌟 First step</span><span class="achievement-chip">🔥 Build a streak</span><span class="achievement-chip">🎯 Goal getter</span></div>
             <div class="section glass savings-goals-section"><div class="section-header"><div><h2>Your goals</h2><p class="transaction-meta">Progress is built one deposit at a time.</p></div><button type="button" class="btn btn-small" id="savings-add-goal">＋ Add goal</button></div><div id="savings-list"></div></div>
         </div>

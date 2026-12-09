@@ -21,6 +21,7 @@ let accounts = safeParse('mb_accounts', [
 let transactions = safeParse('mb_transactions', []);
 let budgets = safeParse('mb_budgets', {});
 let savings = safeParse('mb_savings', []);
+let savingsChallenge = safeParse('mb_savings_challenge', null);
 let loans = safeParse('mb_loans', []);
 let bills = safeParse('mb_bills', []);
 let netWorthHistory = safeParse('mb_networth_history', []);
@@ -86,6 +87,7 @@ function saveAccounts() { localStorage.setItem('mb_accounts', JSON.stringify(acc
 function saveTransactions() { localStorage.setItem('mb_transactions', JSON.stringify(transactions)); }
 function saveBudgets() { localStorage.setItem('mb_budgets', JSON.stringify(budgets)); }
 function saveSavings() { localStorage.setItem('mb_savings', JSON.stringify(savings)); }
+function saveSavingsChallenge() { localStorage.setItem('mb_savings_challenge', JSON.stringify(savingsChallenge)); }
 function saveLoans() { localStorage.setItem('mb_loans', JSON.stringify(loans)); }
 function saveBills() { localStorage.setItem('mb_bills', JSON.stringify(bills)); }
 function saveNetWorthHistory() { localStorage.setItem('mb_networth_history', JSON.stringify(netWorthHistory)); }
@@ -642,7 +644,90 @@ function getSavingsStreak() {
     while(dates.includes(getDayKeyFromDate(cursor))){streak++;cursor.setDate(cursor.getDate()-1);}
     return streak;
 }
+function getChallengePlan(goal) {
+    const remaining = Math.max(0, (Number(goal?.target) || 0) - (Number(goal?.current) || 0));
+    // Suggest a manageable daily deposit: 1% of the target, bounded between ₱50 and ₱500.
+    const dailyAmount = Math.max(50, Math.min(500, Math.ceil((Number(goal?.target) || 0) * 0.01)));
+    return { remaining, dailyAmount, duration: Math.max(1, Math.ceil(remaining / dailyAmount)) };
+}
+function getSelectedChallengeGoal() {
+    const select = document.getElementById('challenge-goal-select');
+    const id = select?.value || savingsChallenge?.goalId;
+    return savings.find(goal => goal.id === id) || savings[0] || null;
+}
+function startSavingsChallenge() {
+    const goal = getSelectedChallengeGoal();
+    if (!goal) { showToast('Create a savings goal first to start a challenge.', 'error'); return; }
+    const plan = getChallengePlan(goal);
+    if (!savingsChallenge || Array.isArray(savingsChallenge.completedDays) || !savingsChallenge.challenges) {
+        const legacy = savingsChallenge && savingsChallenge.goalId ? { [savingsChallenge.goalId]: savingsChallenge } : {};
+        savingsChallenge = { challenges: legacy };
+    }
+    savingsChallenge.challenges[goal.id] = { goalId: goal.id, startDate: getDayKeyFromDate(new Date()), duration: plan.duration, dailyAmount: plan.dailyAmount, completedDays: [] };
+    saveSavingsChallenge();
+    renderSavingsChallenge();
+    showToast('Your personalized savings challenge has started!', 'success');
+}
+function toggleSavingsChallengeDay(day) {
+    if (!savingsChallenge || !savingsChallenge.startDate) return;
+    const goal = savings.find(item => item.id === document.getElementById('challenge-goal-select')?.value);
+    const challenge = savingsChallenge?.challenges?.[goal?.id] || (savingsChallenge?.goalId === goal?.id ? savingsChallenge : null);
+    if (!goal || !challenge) return;
+    const duration = getChallengePlan(goal).duration;
+    const start = new Date(challenge.startDate + 'T00:00:00');
+    const today = new Date(); today.setHours(0,0,0,0);
+    const elapsed = Math.max(1, Math.floor((today - start) / 86400000) + 1);
+    if (day > Math.min(duration, elapsed)) return;
+    const completed = new Set(challenge.completedDays || []);
+    if (completed.has(day)) completed.delete(day); else completed.add(day);
+    challenge.completedDays = [...completed].sort((a,b)=>a-b);
+    saveSavingsChallenge();
+    renderSavingsChallenge();
+}
+function renderSavingsChallenge() {
+    const grid = document.getElementById('challenge-days');
+    if (!grid) return;
+    const countEl = document.getElementById('challenge-count');
+    const statusEl = document.getElementById('challenge-status');
+    const startBtn = document.getElementById('challenge-start');
+    const description = document.getElementById('challenge-description');
+    const goalSelect = document.getElementById('challenge-goal-select');
+    if (goalSelect) {
+        const previous = goalSelect.value || savingsChallenge?.goalId || '';
+        goalSelect.innerHTML = savings.map(goal => `<option value="${goal.id}">${goal.name} · ${formatCurrency(goal.target || 0)}</option>`).join('');
+        if (savings.length) goalSelect.value = savings.some(g => g.id === previous) ? previous : savings[0].id;
+        goalSelect.disabled = !savings.length;
+    }
+    const goal = getSelectedChallengeGoal();
+    const challenge = goal ? (savingsChallenge?.challenges?.[goal.id] || (savingsChallenge?.goalId === goal.id ? savingsChallenge : null)) : null;
+    const started = !!(challenge && challenge.startDate);
+    if (!goal) {
+        if (countEl) countEl.textContent = '0 / 0';
+        if (description) description.textContent = 'Create a savings goal first. Your challenge length will be calculated automatically from your target.';
+        if (statusEl) statusEl.textContent = 'No savings goals yet.';
+        if (startBtn) startBtn.textContent = 'Create a goal first';
+        grid.innerHTML = '<div class="challenge-empty">Create a savings goal to generate your personal challenge.</div>';
+        return;
+    }
+    const plan = getChallengePlan(goal);
+    const duration = plan.duration;
+    const completed = new Set(started ? (challenge.completedDays || []) : []);
+    const startDate = started ? new Date(challenge.startDate + 'T00:00:00') : null;
+    const today = new Date(); today.setHours(0,0,0,0);
+    const elapsed = started ? Math.max(1, Math.min(duration, Math.floor((today - startDate) / 86400000) + 1)) : 0;
+    const count = completed.size;
+    if (countEl) countEl.textContent = `${count} / ${duration}`;
+    if (description) description.textContent = `Save about ${formatCurrency(plan.dailyAmount)} per day toward ${goal.name}. Your ${formatCurrency(plan.remaining)} remaining target creates a ${duration}-day challenge.`;
+    if (statusEl) statusEl.textContent = !started ? `Ready to begin · ${duration} days planned.` : count >= duration ? 'Amazing! You completed this savings challenge.' : `${Math.max(0,duration-count)} challenge days remaining · ${Math.max(0,duration-elapsed)} calendar days ahead.`;
+    if (startBtn) { startBtn.textContent = !started ? 'Start challenge' : count >= duration ? 'Start again' : 'Restart'; startBtn.classList.toggle('challenge-restart', started); }
+    grid.innerHTML = Array.from({length:duration}, (_,index) => {
+        const day = index + 1, isSaved = completed.has(day), isUnlocked = started && day <= elapsed;
+        return `<button type="button" class="challenge-day ${isSaved?'is-saved':''} ${!isUnlocked?'is-locked':''}" data-challenge-day="${day}" ${!isUnlocked?'disabled':''} aria-pressed="${isSaved}" aria-label="Day ${day}${isSaved?', saved':isUnlocked?', available':' , not available yet'}"><span>DAY ${day}</span><i>${isSaved?'✓':'·'}</i></button>`;
+    }).join('');
+}
+
 function renderSavings() {
+    renderSavingsChallenge();
     const container=document.getElementById('savings-list'); if(!container)return;
     const total=savings.reduce((sum,g)=>sum+(Number(g.current)||0),0);
     const days=savings.reduce((max,g)=>Math.max(max,getSavingsDays(g)),0);
@@ -1367,6 +1452,9 @@ document.querySelectorAll('.more-item').forEach(item => { item.addEventListener(
 document.getElementById('back-btn').addEventListener('click', () => switchTab('more', 'more'));
 document.getElementById('home-savings-open')?.addEventListener('click',()=>switchTab('savings','savings'));
 document.getElementById('savings-add-goal')?.addEventListener('click',()=>openFormModal('savings'));
+document.getElementById('challenge-start')?.addEventListener('click',startSavingsChallenge);
+document.getElementById('challenge-goal-select')?.addEventListener('change',renderSavingsChallenge);
+document.getElementById('challenge-days')?.addEventListener('click',event=>{const dayButton=event.target.closest('[data-challenge-day]');if(dayButton&&!dayButton.disabled)toggleSavingsChallengeDay(Number(dayButton.dataset.challengeDay));});
 
 document.getElementById('header-add-btn').addEventListener('click', () => {
     if (activeTab === 'transactions') openTransactionModal();
