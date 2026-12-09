@@ -92,6 +92,11 @@
                 </div>
             </div>
 
+            <section class="savings-spotlight" id="home-savings-spotlight">
+                <div class="savings-spotlight-top"><div><span class="eyebrow">YOUR SAVINGS JOURNEY</span><h2>Small steps. Big wins.</h2><p id="home-savings-summary">Build momentum toward your next goal.</p></div><span class="savings-trophy">🏆</span></div>
+                <div class="savings-spotlight-stats"><div><strong id="home-savings-total">₱0.00</strong><span>Total saved</span></div><div><strong id="home-savings-goals">0</strong><span>Active goals</span></div><div><strong id="home-savings-streak">0 days</strong><span>Saving streak</span></div></div>
+                <div class="savings-spotlight-bottom"><div class="savings-mini-progress"><span id="home-savings-progress"></span></div><button type="button" class="savings-link" id="home-savings-open">View savings →</button></div>
+            </section>
             <!-- QUICK ADD TEMPLATES -->
             <div class="section glass" id="quick-add-section" style="display: none; padding: 12px 16px; margin-bottom: 16px;">
                 <div class="section-header" style="margin-bottom: 8px;">
@@ -196,7 +201,7 @@
                 <div class="section-header">
                     <h2>More Options</h2>
                 </div>
-                <div class="more-grid">
+                <div class="more-grid"><button class="more-item" data-tab-target="charts"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 6-7"/></svg><span>Charts</span></button>
                     <button class="more-item" data-tab-target="accounts">
                         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
                         <span>Accounts</span>
@@ -237,12 +242,10 @@
 
         <!-- SAVINGS TAB -->
         <div class="tab-content" id="tab-savings">
-            <div class="section glass">
-                <div class="section-header">
-                    <h2>Savings Goals</h2>
-                </div>
-                <div id="savings-list"></div>
-            </div>
+            <section class="savings-hero"><div class="savings-hero-copy"><span class="eyebrow">LEVEL UP YOUR MONEY HABITS</span><h2>Every peso gets you closer.</h2><p>Set a target, keep your streak alive, and celebrate every milestone.</p></div><div class="savings-hero-icon">🌱</div>
+                <div class="savings-hero-stats"><div><strong id="savings-total-saved">₱0.00</strong><span>Total saved</span></div><div><strong id="savings-total-goals">0</strong><span>Goals</span></div><div><strong id="savings-total-days">0</strong><span>Days saving</span></div></div></section>
+            <div class="savings-achievement-row" id="savings-achievements"><span class="achievement-chip">🌟 First step</span><span class="achievement-chip">🔥 Build a streak</span><span class="achievement-chip">🎯 Goal getter</span></div>
+            <div class="section glass savings-goals-section"><div class="section-header"><div><h2>Your goals</h2><p class="transaction-meta">Progress is built one deposit at a time.</p></div><button type="button" class="btn btn-small" id="savings-add-goal">＋ Add goal</button></div><div id="savings-list"></div></div>
         </div>
 
         <!-- LOANS TAB -->
@@ -293,14 +296,7 @@
                 <div class="section-header">
                     <h2>Preferences</h2>
                 </div>
-
-                <!-- Color Palette Selection -->
-                <div class="setting-group">
-                    <h3>Color Palette</h3>
-                    <div class="palette-grid" id="palette-grid"></div>
-                </div>
-
-                <!-- Font Size & Density -->
+<!-- Font Size & Density -->
                 <div class="setting-group">
                     <h3>Font Size</h3>
                     <select id="font-size-select">
@@ -387,9 +383,8 @@
             <button class="nav-fab" id="fab-add-transaction" aria-label="Add transaction">
                 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             </button>
-            <button class="nav-item" data-tab="charts">
-                <svg class="icon nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-                <span>Charts</span>
+            <button class="nav-item" data-tab="savings">
+                <svg class="icon nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21c-4.5-2.5-7-6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4-2.5 7.5-7 10Z"/><path d="M12 8v8m-3-4h6"/></svg><span>Savings</span>
             </button>
             <button class="nav-item" data-tab="more">
                 <svg class="icon nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>

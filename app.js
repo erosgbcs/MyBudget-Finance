@@ -65,7 +65,7 @@ let currentFilter = 'all';
 let searchQuery = '';
 let isDarkMode = localStorage.getItem('mb_theme') === 'dark';
 let transparency = parseFloat(localStorage.getItem('mb_transparency')) || 0.65;
-let currentPalette = localStorage.getItem('mb_palette') || 'default';
+let currentPalette = 'forest';
 let fontSize = localStorage.getItem('mb_font_size') || 'medium';
 let density = localStorage.getItem('mb_density') || 'comfortable';
 let notificationsEnabled = localStorage.getItem('mb_notifications') === 'true';
@@ -222,7 +222,7 @@ function applyTheme() {
             </svg>`;
     }
 
-    document.body.setAttribute('data-palette', currentPalette);
+    document.body.setAttribute('data-palette', 'forest');
     document.querySelectorAll('.palette-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.palette === currentPalette);
     });
@@ -291,6 +291,8 @@ function openFormModal(type) {
             <input type="text" id="gf-name" placeholder="Goal name" required>
             <input type="number" id="gf-target" placeholder="Target amount" step="0.01" required>
             <input type="number" id="gf-current" placeholder="Already saved" step="0.01" value="0">
+            <label class="form-field-label" for="gf-target-date">Target date (optional)</label>
+            <input type="date" id="gf-target-date">
             <select id="gf-account">${accountOptions}</select>
         `;
     } 
@@ -337,8 +339,8 @@ function closeFormModal() {
 // ---------- Operations ----------
 function addAccount(name) { accounts.push({ id: 'acc' + Date.now(), name, balance: 0 }); saveAccounts(); renderAll(); showToast('Account added', 'success'); }
 function deleteAccount(id) { if (accounts.length <= 1) return alert('Cannot delete the last account'); accounts = accounts.filter(acc => acc.id !== id); saveAccounts(); renderAll(); }
-function addSavingsGoal(name, target, current, accountId) { savings.push({ id: 'sav' + Date.now(), name, target, current, accountId, createdAt: new Date().toISOString(), initialAmount: current || 0 }); saveSavings(); renderAll(); showToast('Savings goal added', 'success'); }
-function updateSavings(id, newCurrent) { const goal = savings.find(s => s.id === id); if (goal) { goal.current = Math.max(0, newCurrent); saveSavings(); renderAll(); } }
+function addSavingsGoal(name, target, current, accountId, targetDate = '') { const today=getDayKeyFromDate(new Date()); savings.push({ id:'sav'+Date.now(), name, target, current, accountId, targetDate, createdAt:new Date().toISOString(), initialAmount:current||0, savingDates:current>0?[today]:[] }); saveSavings(); renderAll(); showToast('Savings goal added','success'); }
+function updateSavings(id,newCurrent){const goal=savings.find(s=>s.id===id);if(goal){const next=Math.max(0,Number(newCurrent)||0);if(next>(Number(goal.current)||0)){goal.savingDates=[...new Set([...(goal.savingDates||[]),getDayKeyFromDate(new Date())])];}goal.current=next;saveSavings();renderAll();}}
 function deleteSavingsGoal(id) { savings = savings.filter(s => s.id !== id); saveSavings(); renderAll(); }
 function addLoan(name, amount, type, accountId) { loans.push({ id: 'loan' + Date.now(), name, amount, type, accountId, paid: 0 }); saveLoans(); renderAll(); showToast('Loan added', 'success'); }
 function deleteLoan(id) { loans = loans.filter(l => l.id !== id); saveLoans(); renderAll(); }
@@ -627,33 +629,57 @@ function renderAccountBalances() {
     });
 }
 
+function getSavingsDays(goal) {
+    const start = new Date(goal.createdAt || Date.now()), today = new Date();
+    start.setHours(0,0,0,0); today.setHours(0,0,0,0);
+    return Math.max(1, Math.floor((today-start)/86400000)+1);
+}
+function getSavingsStreak() {
+    const dates=[...new Set(savings.flatMap(g=>g.savingDates||[]))].sort();
+    if(!dates.length) return 0;
+    let cursor=new Date(); cursor.setHours(0,0,0,0); let streak=0;
+    if(!dates.includes(getDayKeyFromDate(cursor))) cursor.setDate(cursor.getDate()-1);
+    while(dates.includes(getDayKeyFromDate(cursor))){streak++;cursor.setDate(cursor.getDate()-1);}
+    return streak;
+}
 function renderSavings() {
-    const container = document.getElementById('savings-list');
-    container.innerHTML = '';
-    if (!savings.length) { container.innerHTML = `<div class="empty-state">No savings goals yet. Tap + to add.</div>`; return; }
-    savings.forEach(goal => {
-        const pct = goal.target > 0 ? Math.min(100, (goal.current / goal.target) * 100) : 0;
-        const acc = accounts.find(a => a.id === goal.accountId);
-        let proj = '';
-        if (goal.createdAt && goal.target > goal.current) {
-            const months = Math.max(1, (new Date() - new Date(goal.createdAt)) / (1000 * 60 * 60 * 24 * 30));
-            const rate = (goal.current - goal.initialAmount) / months;
-            if (rate > 0) proj = `<div class="transaction-meta">Projection: ~${Math.ceil((goal.target - goal.current) / rate)} months</div>`;
-        }
-        const div = document.createElement('div');
-        div.className = 'savings-item';
-        div.innerHTML = `
-            <div style="flex:1;">
-                <div class="savings-name">${goal.name} <small>(${acc ? acc.name : 'Unknown'})</small></div>
-                <div class="savings-progress"><span class="positive">${formatCurrency(goal.current)}</span> / ${formatCurrency(goal.target)}</div>
-                <div class="progress-bar"><div class="progress-fill ${pct >= 100 ? 'over' : ''}" style="width: ${pct}%"></div></div>
-                ${proj}
-            </div>
-            <input type="number" class="savings-update" value="${goal.current}" step="0.01" onchange="updateSavings('${goal.id}', parseFloat(this.value))">
-            <button class="delete-btn" onclick="deleteSavingsGoal('${goal.id}')"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
-        `;
+    const container=document.getElementById('savings-list'); if(!container)return;
+    const total=savings.reduce((sum,g)=>sum+(Number(g.current)||0),0);
+    const days=savings.reduce((max,g)=>Math.max(max,getSavingsDays(g)),0);
+    const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+    set('savings-total-saved',formatCurrency(total));set('savings-total-goals',savings.length);set('savings-total-days',days);
+    const badges=[];
+    if(savings.length)badges.push('🌟 First goal created');
+    if(total>=1000)badges.push('💎 ₱1,000 saved');
+    if(savings.some(g=>g.target>0&&g.current>=g.target))badges.push('🏆 Goal completed');
+    if(getSavingsStreak()>=3)badges.push('🔥 3-day streak');
+    const achievements=document.getElementById('savings-achievements');
+    if(achievements)achievements.innerHTML=(badges.length?badges:['🌱 Create your first goal to unlock badges']).map(x=>`<span class="achievement-chip">${x}</span>`).join('');
+    container.innerHTML='';
+    if(!savings.length){container.innerHTML=`<div class="savings-empty"><span>🎯</span><strong>Your first goal starts here</strong><p>Choose something meaningful and turn it into a savings challenge.</p><button class="btn" type="button" onclick="openFormModal('savings')">Create your first goal</button></div>`;return;}
+    savings.forEach(goal=>{
+        const pct=goal.target>0?Math.min(100,(goal.current/goal.target)*100):0, acc=accounts.find(a=>a.id===goal.accountId);
+        const age=getSavingsDays(goal), remaining=Math.max(0,(Number(goal.target)||0)-(Number(goal.current)||0));
+        const date=goal.targetDate?new Date(goal.targetDate+'T00:00:00'):null;
+        const left=date?Math.ceil((date-new Date(new Date().setHours(0,0,0,0)))/86400000):null;
+        const milestone=pct>=100?'🏆 Goal completed!':pct>=75?'🔥 Almost there!':pct>=50?'⚡ Halfway hero':pct>=25?'🌿 Great momentum':'🌱 Just getting started';
+        const div=document.createElement('article');div.className='savings-goal-card';
+        div.innerHTML=`<div class="savings-goal-heading"><div><span class="savings-goal-icon">🎯</span><div><h3>${goal.name}</h3><p>${acc?acc.name:'Unknown account'} · ${age} days in progress</p></div></div><button class="delete-btn" aria-label="Delete ${goal.name}" onclick="deleteSavingsGoal('${goal.id}')">×</button></div>
+        <div class="savings-goal-amounts"><strong>${formatCurrency(goal.current||0)}</strong><span>of ${formatCurrency(goal.target||0)}</span><b>${Math.round(pct)}%</b></div>
+        <div class="savings-progress-track"><div class="savings-progress-value ${pct>=100?'complete':''}" style="width:${pct}%"></div></div>
+        <div class="savings-goal-footer"><span>${milestone}</span><span>${remaining>0?formatCurrency(remaining)+' to go':'You did it!'}</span></div>
+        <div class="savings-goal-meta">${date?(left>=0?`${left} days until target`:`${Math.abs(left)} days past target`):'No target date set'} · ${(goal.savingDates||[]).length} deposit days</div>
+        <div class="savings-goal-actions"><input type="number" class="savings-update" aria-label="Update saved amount for ${goal.name}" value="${goal.current||0}" min="0" step="0.01" onchange="updateSavings('${goal.id}',parseFloat(this.value))"><span>Update saved amount</span></div>`;
         container.appendChild(div);
     });
+}
+function renderHomeSavings(){
+    const total=savings.reduce((sum,g)=>sum+(Number(g.current)||0),0),target=savings.reduce((sum,g)=>sum+(Number(g.target)||0),0);
+    const pct=target>0?Math.min(100,total/target*100):0;
+    const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+    set('home-savings-total',formatCurrency(total));set('home-savings-goals',savings.length);set('home-savings-streak',`${getSavingsStreak()} days`);
+    set('home-savings-progress',`${Math.round(pct)}%`);set('home-savings-summary',savings.length?`${Math.round(pct)}% of your combined savings targets reached. Keep going!`:'Create your first goal and start building momentum.');
+    const bar=document.querySelector('#home-savings-spotlight .savings-mini-progress span');if(bar)bar.style.width=`${pct}%`;
 }
 
 function renderCustomCategories() {
@@ -1091,6 +1117,7 @@ function renderAll() {
     renderAccounts();
     renderAccountBalances();
     renderSavings();
+    renderHomeSavings();
     renderLoans();
     renderBills();
     renderSummary();
@@ -1338,6 +1365,8 @@ document.getElementById('theme-toggle').addEventListener('click', () => {
 document.querySelectorAll('.nav-item').forEach(item => { item.addEventListener('click', () => switchTab(item.dataset.tab, item.dataset.tab)); });
 document.querySelectorAll('.more-item').forEach(item => { item.addEventListener('click', () => switchTab(item.dataset.tabTarget, 'more')); });
 document.getElementById('back-btn').addEventListener('click', () => switchTab('more', 'more'));
+document.getElementById('home-savings-open')?.addEventListener('click',()=>switchTab('savings','savings'));
+document.getElementById('savings-add-goal')?.addEventListener('click',()=>openFormModal('savings'));
 
 document.getElementById('header-add-btn').addEventListener('click', () => {
     if (activeTab === 'transactions') openTransactionModal();
@@ -1442,7 +1471,7 @@ document.getElementById('generic-form').addEventListener('submit', (e) => {
             addAccount(name);
         }
     }
-    else if (currentFormType === 'savings') addSavingsGoal(document.getElementById('gf-name').value.trim(), parseFloat(document.getElementById('gf-target').value), parseFloat(document.getElementById('gf-current').value) || 0, document.getElementById('gf-account').value);
+    else if (currentFormType === 'savings') addSavingsGoal(document.getElementById('gf-name').value.trim(),parseFloat(document.getElementById('gf-target').value),parseFloat(document.getElementById('gf-current').value)||0,document.getElementById('gf-account').value,document.getElementById('gf-target-date')?.value||'');
     else if (currentFormType === 'loan') addLoan(document.getElementById('gf-name').value.trim(), parseFloat(document.getElementById('gf-amount').value), document.getElementById('gf-type').value, document.getElementById('gf-account').value);
     else if (currentFormType === 'bill') addBill(document.getElementById('gf-name').value.trim(), parseFloat(document.getElementById('gf-amount').value), document.getElementById('gf-due-date').value);
     else if (currentFormType === 'budget') setBudget(document.getElementById('gf-category').value, parseFloat(document.getElementById('gf-amount').value));
