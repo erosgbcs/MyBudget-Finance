@@ -27,7 +27,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
@@ -75,7 +75,7 @@
             <!-- ANOMALY DETECTION BANNER -->
             <div id="anomaly-banner" style="display: none; background: rgba(255, 149, 0, 0.15); border: 1px solid var(--warning-color); border-radius: var(--radius-md); padding: 12px 16px; margin-bottom: 16px; justify-content: space-between; align-items: flex-start; gap: 12px; animation: slideIn 0.3s ease;">
                 <div style="display: flex; gap: 10px; align-items: flex-start;">
-                    <span style="font-size: 20px; line-height: 1;">⚠️</span>
+                    <span style="font-size: 20px; line-height: 1;"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/></svg></span>
                     <p id="anomaly-text" style="font-size: 14px; color: var(--text-primary); line-height: 1.4; margin: 0;">Spending alert...</p>
                 </div>
                 <button id="close-anomaly-btn" style="background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 20px; line-height: 1; padding: 0;">&times;</button>
@@ -93,15 +93,15 @@
             </div>
 
             <section class="savings-spotlight" id="home-savings-spotlight">
-                <div class="savings-spotlight-top"><div><span class="eyebrow">YOUR SAVINGS JOURNEY</span><h2>Small steps. Big wins.</h2><p id="home-savings-summary">Build momentum toward your next goal.</p></div><span class="savings-trophy">🏆</span></div>
+                <div class="savings-spotlight-top"><div><span class="eyebrow">YOUR SAVINGS JOURNEY</span><h2>Small steps. Big wins.</h2><p id="home-savings-summary">Build momentum toward your next goal.</p></div><span class="savings-trophy"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8m-4-4v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4"/></svg></span></div>
                 <div class="savings-spotlight-stats"><div><strong id="home-savings-total">₱0.00</strong><span>Total saved</span></div><div><strong id="home-savings-goals">0</strong><span>Active goals</span></div><div><strong id="home-savings-streak">0 days</strong><span>Saving streak</span></div></div>
                 <div class="savings-spotlight-bottom"><div class="savings-mini-progress"><span id="home-savings-progress"></span></div><button type="button" class="savings-link" id="home-savings-open">View savings →</button></div>
             </section>
             <div class="feature-shortcuts glass">
-                <button class="feature-shortcut" data-tab-target="budget"><span>📊</span><b>Smart budget</b><small>Plan & track</small></button>
-                <button class="feature-shortcut" data-tab-target="calendar"><span>🗓️</span><b>Calendar</b><small>Upcoming money</small></button>
-                <button class="feature-shortcut" data-tab-target="emergency"><span>🛟</span><b>Emergency fund</b><small>Build a safety net</small></button>
-                <button class="feature-shortcut" data-tab-target="subscriptions"><span>🔁</span><b>Subscriptions</b><small>Track renewals</small></button>
+                <button class="feature-shortcut" data-tab-target="budget"><span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 6-7"/></svg></span><b>Smart budget</b><small>Plan & track</small></button>
+                <button class="feature-shortcut" data-tab-target="calendar"><span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><b>Calendar</b><small>Upcoming money</small></button>
+                <button class="feature-shortcut" data-tab-target="emergency"><span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="m5.6 5.6 4.3 4.3m4.2 4.2 4.3 4.3m0-12.8-4.3 4.3m-4.2 4.2-4.3 4.3"/></svg></span><b>Emergency fund</b><small>Build a safety net</small></button>
+                <button class="feature-shortcut" data-tab-target="subscriptions"><span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3"/></svg></span><b>Subscriptions</b><small>Track renewals</small></button>
             </div>
             <section class="section glass" id="finance-insights-section">
                 <div class="section-header"><h2>Smart money insights</h2><button class="btn btn-small" id="open-finance-coach">View insights</button></div>
@@ -110,7 +110,7 @@
             <!-- QUICK ADD TEMPLATES -->
             <div class="section glass" id="quick-add-section" style="display: none; padding: 12px 16px; margin-bottom: 16px;">
                 <div class="section-header" style="margin-bottom: 8px;">
-                    <h2>⚡ Quick Add</h2>
+                    <h2><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-3 8h7l-6 12 1-9H5l8-11Z"/></svg> Quick Add</h2>
                 </div>
                 <div id="quick-add-list" style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;"></div>
             </div>
@@ -121,7 +121,7 @@
                 <small id="net-worth-breakdown"></small>
             </div>
             <button id="generate-digest-btn" class="btn" style="margin-bottom: 16px; background: var(--fill-3); color: var(--accent);">
-                ✨ Generate AI Financial Digest
+                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/></svg> Generate AI Financial Digest
             </button>
             <div class="section glass account-summary">
                 <div class="section-header">
@@ -232,9 +232,9 @@
                         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
                         <span>Budget</span>
                     </button>
-                    <button class="more-item" data-tab-target="calendar"><span class="more-emoji">🗓️</span><span>Calendar</span></button>
-                    <button class="more-item" data-tab-target="emergency"><span class="more-emoji">🛟</span><span>Emergency Fund</span></button>
-                    <button class="more-item" data-tab-target="subscriptions"><span class="more-emoji">🔁</span><span>Subscriptions</span></button>
+                    <button class="more-item" data-tab-target="calendar"><span class="more-emoji"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><span>Calendar</span></button>
+                    <button class="more-item" data-tab-target="emergency"><span class="more-emoji"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="m5.6 5.6 4.3 4.3m4.2 4.2 4.3 4.3m0-12.8-4.3 4.3m-4.2 4.2-4.3 4.3"/></svg></span><span>Emergency Fund</span></button>
+                    <button class="more-item" data-tab-target="subscriptions"><span class="more-emoji"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3"/></svg></span><span>Subscriptions</span></button>
                     <button class="more-item" data-tab-target="settings">
                         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09A1.65 1.65 0 0 0 19.4 15z"/></svg>
                         <span>Settings</span>
@@ -255,7 +255,7 @@
 
         <!-- SAVINGS TAB -->
         <div class="tab-content" id="tab-savings">
-            <section class="savings-hero"><div class="savings-hero-copy"><span class="eyebrow">LEVEL UP YOUR MONEY HABITS</span><h2>Every peso gets you closer.</h2><p>Set a target, keep your streak alive, and celebrate every milestone.</p></div><div class="savings-hero-icon">🌱</div>
+            <section class="savings-hero"><div class="savings-hero-copy"><span class="eyebrow">LEVEL UP YOUR MONEY HABITS</span><h2>Every peso gets you closer.</h2><p>Set a target, keep your streak alive, and celebrate every milestone.</p></div><div class="savings-hero-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9m0 4c-5 0-8-3-8-8 5 0 8 3 8 8Zm0-4c0-5 3-8 8-8 0 5-3 8-8 8Z"/></svg></div>
                 <div class="savings-hero-stats"><div><strong id="savings-total-saved">₱0.00</strong><span>Total saved</span></div><div><strong id="savings-total-goals">0</strong><span>Goals</span></div><div><strong id="savings-total-days">0</strong><span>Days saving</span></div></div></section>
             <section class="savings-challenge-card" id="savings-challenge-card" aria-labelledby="savings-challenge-title">
                 <div class="challenge-heading">
@@ -269,7 +269,7 @@
                 <div class="challenge-legend"><span><i class="legend-dot saved"></i>Saved</span><span><i class="legend-dot pending"></i>Not yet</span></div>
                 <div class="challenge-actions"><span id="challenge-status">Start building your savings habit, one day at a time.</span><button type="button" class="btn btn-small" id="challenge-start">Start challenge</button></div>
             </section>
-            <div class="savings-achievement-row" id="savings-achievements"><span class="achievement-chip">🌟 First step</span><span class="achievement-chip">🔥 Build a streak</span><span class="achievement-chip">🎯 Goal getter</span></div>
+            <div class="savings-achievement-row" id="savings-achievements"><span class="achievement-chip"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg> First step</span><span class="achievement-chip"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-3 7-7 0-3-2-5-4-7 0 3-2 4-2 4 0-4-2-7-4-9 0 5-4 8-4 13 0 3 3 6 7 6Z"/></svg> Build a streak</span><span class="achievement-chip"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg> Goal getter</span></div>
             <div class="section glass savings-goals-section"><div class="section-header"><div><h2>Your goals</h2><p class="transaction-meta">Progress is built one deposit at a time.</p></div><button type="button" class="btn btn-small" id="savings-add-goal">＋ Add goal</button></div><div id="savings-list"></div></div>
         </div>
 
@@ -315,7 +315,7 @@
                 <div id="budget-insight" class="insight-card"></div>
                 <div id="budget-progress"></div>
                 <div class="chart-container" style="height:250px; margin-top:20px;"><canvas id="budgetChart"></canvas></div>
-                <div class="section-header" style="margin-top:18px"><h3>Suggested budgets</h3><div class="budget-action-buttons"><button class="btn btn-small" id="apply-smart-budgets">Apply suggestions</button><button class="btn btn-small" id="generate-ai-budget">✨ AI budget</button></div></div>
+                <div class="section-header" style="margin-top:18px"><h3>Suggested budgets</h3><div class="budget-action-buttons"><button class="btn btn-small" id="apply-smart-budgets">Apply suggestions</button><button class="btn btn-small" id="generate-ai-budget"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/></svg> AI budget</button></div></div>
                 <div id="smart-budget-suggestions" class="insight-list"></div>
             </div>
         </div>
@@ -371,9 +371,9 @@
                 <!-- Backup & Restore -->
                 <div class="setting-group">
                     <h3>Data Management</h3>
-                    <button id="backup-data-btn" class="btn">📥 Download Full Backup (JSON)</button>
-                    <button id="export-csv-btn" class="btn" style="margin-top:8px; background: var(--system-green);">📊 Export Transactions (CSV)</button>
-                    <button id="restore-data-btn" class="btn secondary" style="margin-top:8px;">📤 Restore Backup (JSON)</button>
+                    <button id="backup-data-btn" class="btn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg> Download Full Backup (JSON)</button>
+                    <button id="export-csv-btn" class="btn" style="margin-top:8px; background: var(--system-green);"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 6-7"/></svg> Export Transactions (CSV)</button>
+                    <button id="restore-data-btn" class="btn secondary" style="margin-top:8px;"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5m5-5v12"/></svg> Restore Backup (JSON)</button>
                     <input type="file" id="restore-file-input" accept=".json" style="display:none;">
                     <p id="backup-status" class="transaction-meta" style="margin-top:8px;"></p>
                 </div>
@@ -390,7 +390,7 @@
                 <!-- AI Tools -->
                 <div class="setting-group">
                     <h3>AI Tools</h3>
-                    <button id="ai-cleanup-btn" class="btn" style="background: var(--fill-3); color: var(--accent);">✨ AI Cleanup: Auto-categorize transactions</button>
+                    <button id="ai-cleanup-btn" class="btn" style="background: var(--fill-3); color: var(--accent);"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/></svg> AI Cleanup: Auto-categorize transactions</button>
                     <p id="cleanup-status" class="transaction-meta" style="margin-top: 8px;"></p>
                 </div>
 
@@ -412,7 +412,7 @@
                 <!-- Danger Zone -->
                 <div class="setting-group" style="margin-top: 40px;">
                     <h3 style="color: var(--expense-color);">Danger Zone</h3>
-                    <button id="clear-data-btn" class="btn" style="background: var(--expense-bg); color: var(--expense-color);">🗑️ Clear All Data</button>
+                    <button id="clear-data-btn" class="btn" style="background: var(--expense-bg); color: var(--expense-color);"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18m-2 0-1 14H6L5 6m3 0V4h8v2m-7 4v7m4-7v7"/></svg> Clear All Data</button>
                     <p class="transaction-meta" style="margin-top:8px;">This will permanently delete all your transactions, accounts, and settings.</p>
                 </div>
             </div>
@@ -455,8 +455,8 @@
                     <!-- AI SMART ADD INPUT -->
                     <div style="background: var(--balance-bg); padding: 12px; border-radius: var(--radius-md); margin-bottom: 12px;">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                            <label style="font-size:12px; font-weight:600; color:var(--accent); text-transform:uppercase;">✨ Smart Add</label>
-                            <button type="button" id="scan-receipt-btn" style="background:none; border:none; color:var(--accent); font-size:13px; font-weight:600; cursor:pointer;">📸 Scan Receipt</button>
+                            <label style="font-size:12px; font-weight:600; color:var(--accent); text-transform:uppercase;"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/></svg> Smart Add</label>
+                            <button type="button" id="scan-receipt-btn" style="background:none; border:none; color:var(--accent); font-size:13px; font-weight:600; cursor:pointer;"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3.5"/></svg> Scan Receipt</button>
                         </div>
                         <input type="text" id="smart-add-input" placeholder="e.g. Spent 150 on coffee using GCash" style="margin-bottom:0; background: var(--card-bg);">
                         <input type="file" id="receipt-file-input" accept="image/*" capture="environment" style="display:none;">
@@ -493,7 +493,7 @@
                             <input type="checkbox" id="modal-recurring" style="width: 20px; height: 20px; margin: 0; min-height: auto;">
                             <label for="modal-recurring" style="font-size: 15px; color: var(--text-primary); margin: 0;">Repeat Monthly</label>
                         </div>
-                        <button type="button" id="save-template-btn" style="background: var(--fill-3); border: none; padding: 6px 10px; border-radius: 8px; font-size: 13px; color: var(--accent); font-weight: 600; cursor: pointer;">⭐ Save as Template</button>
+                        <button type="button" id="save-template-btn" style="background: var(--fill-3); border: none; padding: 6px 10px; border-radius: 8px; font-size: 13px; color: var(--accent); font-weight: 600; cursor: pointer;"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg> Save as Template</button>
                     </div>
                     <button type="submit" class="btn">Add Transaction</button>
                 </form>
@@ -504,7 +504,7 @@
         <div id="chat-modal" class="modal-overlay">
             <div class="modal glass" style="height: 80dvh; display: flex; flex-direction: column;">
                 <div class="modal-header">
-                    <h2>✨ AI Assistant</h2>
+                    <h2><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/></svg> AI Assistant</h2>
                     <button class="modal-close" id="close-chat-modal">
                         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                     </button>
@@ -564,7 +564,7 @@
         <!-- APP LOCK SCREEN -->
         <div id="lock-screen" class="modal-overlay" style="z-index: 9999; display: none; align-items: center; backdrop-filter: blur(10px); background: rgba(0,0,0,0.8);">
             <div class="modal glass" style="max-width: 300px; text-align: center; padding: 30px 20px;">
-                <h2 style="margin-bottom: 10px;">🔒 App Locked</h2>
+                <h2 style="margin-bottom: 10px;"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> App Locked</h2>
                 <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 14px;">Enter your 4-digit PIN to access MyBudget</p>
                 <input type="password" id="unlock-pin-input" maxlength="4" inputmode="numeric" pattern="[0-9]*" style="text-align: center; font-size: 32px; letter-spacing: 12px; padding: 10px; margin-bottom: 20px; border-radius: var(--radius-md);">
                 <button id="unlock-btn" class="btn">Unlock</button>

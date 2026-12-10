@@ -1,3 +1,23 @@
+
+// Inline SVG icons keep the interface crisp and consistent across Android, iOS and desktop.
+function iconSvg(name, extraClass = '') {
+    const shapes = {
+        sparkles: '<path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/>',
+        trophy: '<path d="M8 21h8m-4-4v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4"/>',
+        star: '<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/>',
+        flame: '<path d="M12 22c4 0 7-3 7-7 0-3-2-5-4-7 0 3-2 4-2 4 0-4-2-7-4-9 0 5-4 8-4 13 0 3 3 6 7 6Z"/>',
+        target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+        sprout: '<path d="M12 21v-9m0 4c-5 0-8-3-8-8 5 0 8 3 8 8Zm0-4c0-5 3-8 8-8 0 5-3 8-8 8Z"/>',
+        diamond: '<path d="m6 3 12 0 4 6-10 12L2 9l4-6Z"/><path d="m2 9 20 0M6 3l6 18 6-18"/>',
+        lightbulb: '<path d="M9 18h6m-5 4h4m-6-8a7 7 0 1 1 8 0c-1 1-1 2-1 4h-6c0-2 0-3-1-4Z"/>',
+        zap: '<path d="m13 2-3 8h7l-6 12 1-9H5l8-11Z"/>',
+        camera: '<path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3.5"/>',
+        check: '<path d="m5 12 4 4L19 6"/>',
+        alert: '<path d="M10.3 3.9 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/>'
+    };
+    return `<svg class="ui-icon ${extraClass}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${shapes[name] || shapes.sparkles}</svg>`;
+}
+
 // ---------- app.js ----------
 
 
@@ -66,7 +86,7 @@ function addAutoCategory(newCat) {
             opt.textContent = newCat;
             catSelect.appendChild(opt);
         }
-        showToast(`✨ AI created new category: ${newCat}`, 'success');
+        showToast(`${iconSvg('sparkles')} AI created new category: ${newCat}`, 'success');
     }
 }
 let advFilters = { start: '', end: '', category: 'all', account: 'all' };
@@ -867,22 +887,22 @@ function renderSavings() {
     const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
     set('savings-total-saved',formatCurrency(total));set('savings-total-goals',savings.length);set('savings-total-days',days);
     const badges=[];
-    if(savings.length)badges.push('🌟 First goal created');
-    if(total>=1000)badges.push('💎 ₱1,000 saved');
-    if(savings.some(g=>g.target>0&&g.current>=g.target))badges.push('🏆 Goal completed');
-    if(getSavingsStreak()>=3)badges.push('🔥 3-day streak');
+    if(savings.length)badges.push(`${iconSvg('star')} First goal created`);
+    if(total>=1000)badges.push(`${iconSvg('diamond')} ₱1,000 saved`);
+    if(savings.some(g=>g.target>0&&g.current>=g.target))badges.push(`${iconSvg('trophy')} Goal completed`);
+    if(getSavingsStreak()>=3)badges.push(`${iconSvg('flame')} 3-day streak`);
     const achievements=document.getElementById('savings-achievements');
-    if(achievements)achievements.innerHTML=(badges.length?badges:['🌱 Create your first goal to unlock badges']).map(x=>`<span class="achievement-chip">${x}</span>`).join('');
+    if(achievements)achievements.innerHTML=(badges.length?badges:[`${iconSvg('sprout')} Create your first goal to unlock badges`]).map(x=>`<span class="achievement-chip">${x}</span>`).join('');
     container.innerHTML='';
-    if(!savings.length){container.innerHTML=`<div class="savings-empty"><span>🎯</span><strong>Your first goal starts here</strong><p>Choose something meaningful and turn it into a savings challenge.</p><button class="btn" type="button" onclick="openFormModal('savings')">Create your first goal</button></div>`;return;}
+    if(!savings.length){container.innerHTML=`<div class="savings-empty"><span>${iconSvg('target')}</span><strong>Your first goal starts here</strong><p>Choose something meaningful and turn it into a savings challenge.</p><button class="btn" type="button" onclick="openFormModal('savings')">Create your first goal</button></div>`;return;}
     savings.forEach(goal=>{
         const pct=goal.target>0?Math.min(100,(goal.current/goal.target)*100):0, acc=accounts.find(a=>a.id===goal.accountId);
         const age=getSavingsDays(goal), remaining=Math.max(0,(Number(goal.target)||0)-(Number(goal.current)||0));
         const date=goal.targetDate?new Date(goal.targetDate+'T00:00:00'):null;
         const left=date?Math.ceil((date-new Date(new Date().setHours(0,0,0,0)))/86400000):null;
-        const milestone=pct>=100?'🏆 Goal completed!':pct>=75?'🔥 Almost there!':pct>=50?'⚡ Halfway hero':pct>=25?'🌿 Great momentum':'🌱 Just getting started';
+        const milestone=pct>=100?`${iconSvg('trophy')} Goal completed!`:pct>=75?`${iconSvg('flame')} Almost there!`:pct>=50?`${iconSvg('zap')} Halfway hero`:pct>=25?`${iconSvg('sprout')} Great momentum`:`${iconSvg('sprout')} Just getting started`;
         const div=document.createElement('article');div.className='savings-goal-card';
-        div.innerHTML=`<div class="savings-goal-heading"><div><span class="savings-goal-icon">🎯</span><div><h3>${goal.name}</h3><p>${acc?acc.name:'Unknown account'} · ${age} days in progress</p></div></div><button class="delete-btn" aria-label="Delete ${goal.name}" onclick="deleteSavingsGoal('${goal.id}')">×</button></div>
+        div.innerHTML=`<div class="savings-goal-heading"><div><span class="savings-goal-icon">${iconSvg('target')}</span><div><h3>${goal.name}</h3><p>${acc?acc.name:'Unknown account'} · ${age} days in progress</p></div></div><button class="delete-btn" aria-label="Delete ${goal.name}" onclick="deleteSavingsGoal('${goal.id}')">×</button></div>
         <div class="savings-goal-amounts"><strong>${formatCurrency(goal.current||0)}</strong><span>of ${formatCurrency(goal.target||0)}</span><b>${Math.round(pct)}%</b></div>
         <div class="savings-progress-track"><div class="savings-progress-value ${pct>=100?'complete':''}" style="width:${pct}%"></div></div>
         <div class="savings-goal-footer"><span>${milestone}</span><span>${remaining>0?formatCurrency(remaining)+' to go':'You did it!'}</span></div>
@@ -922,7 +942,7 @@ function calculateDebtPayoff() {
     const activeLoans = loans.filter(l => l.type === 'borrowed' && (l.amount - (l.paid || 0)) > 0);
     
     if (!activeLoans.length) {
-        document.getElementById('debt-result').textContent = "You have no active debts! 🎉";
+        document.getElementById('debt-result').textContent = "You have no active debts!";
         return;
     }
 
@@ -1191,7 +1211,7 @@ function renderHomeFinanceInsights() {
     if(due) messages.push(`${due} unpaid bill${due===1?'':'s'} upcoming.`);
     if(target && emergencyFund.current/target<3) messages.push(`Emergency fund: ${(emergencyFund.current/target).toFixed(1)} months of essential expenses saved.`);
     if(!top && !due) messages.push(monthlyIncome>0?'Your spending is under observation. Keep recording transactions to unlock deeper insights.':'Add transactions to start receiving personalized money insights.');
-    node.innerHTML=messages.slice(0,3).map(m=>`<div class="insight-row"><span>💡 ${m}</span></div>`).join('');
+    node.innerHTML=messages.slice(0,3).map(m=>`<div class="insight-row"><span>${iconSvg('lightbulb')} ${m}</span></div>`).join('');
 }
 function addCalendarEvent() {
     const title=prompt('Event name (e.g. Salary, rent, insurance):'); if(!title)return;
@@ -1257,7 +1277,7 @@ async function generateAIBudget() {
         if(!Object.keys(valid).length)throw new Error('No usable budget limits were returned.');
         const month=getMonthKey(); if(!budgets[month])budgets[month]={}; Object.assign(budgets[month],valid); saveBudgets(); renderBudgets(); renderBudgetChart(); renderSmartBudgetSuggestions(); showToast('AI budget generated and applied.','success');
     } catch(error) { showToast('AI budget failed: '+error.message,'warning'); }
-    finally { if(button){button.disabled=false;button.textContent='✨ AI budget';} }
+    finally { if(button){button.disabled=false;button.innerHTML=`${iconSvg('sparkles')} AI budget`;} }
 }
 async function openFinanceCoach() {
     const context=generateFinancialContext();
@@ -1745,7 +1765,7 @@ function handleAICategorization(e) {
             if (aiCategory) {
                 addAutoCategory(aiCategory); 
                 catSelect.value = aiCategory;
-                console.log(`🤖 AI categorized "${desc}" as: ${aiCategory}`);
+                console.log(`AI categorized "${desc}" as: ${aiCategory}`);
             }
         } catch (err) {
             console.warn('AI categorization skipped:', err.message);
@@ -2006,7 +2026,7 @@ document.getElementById('ai-cleanup-btn').addEventListener('click', async functi
     saveTransactions();
     renderAll();
     
-    btn.innerHTML = '✨ AI Cleanup: Auto-categorize transactions';
+    btn.innerHTML = `${iconSvg('sparkles')} AI Cleanup: Auto-categorize transactions`;
     btn.disabled = false;
     statusEl.textContent = `Successfully categorized ${updated} transactions!`;
     showToast(`AI Cleanup complete: ${updated} updated`, 'success');
@@ -2035,7 +2055,7 @@ document.getElementById('receipt-file-input').addEventListener('change', (e) => 
         } catch (err) {
             showToast('Failed to read receipt', 'warning');
         } finally {
-            btn.textContent = '📸 Scan Receipt';
+            btn.innerHTML = `${iconSvg('camera')} Scan Receipt`;
             e.target.value = '';
         }
     };
@@ -2158,7 +2178,7 @@ function setupChat() {
                         if (parsed.category) addAutoCategory(parsed.category); // <-- ADD THIS LINE
                         addTransaction(parsed.description, parsed.amount, parsed.type || 'expense', parsed.category || 'Other', accId);
                         document.getElementById(loadingId).remove();
-                        chatMessages.innerHTML += `<div style="background: var(--income-bg); color: var(--text-primary); padding: 12px 16px; border-radius: 16px; border-bottom-left-radius: 2px; align-self: flex-start; max-width: 85%; font-size: 15px; line-height: 1.5; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">✅ Transaction added: <strong>${parsed.description}</strong> for ₱${parsed.amount} (${parsed.category || 'Other'}).</div>`;
+                        chatMessages.innerHTML += `<div style="background: var(--income-bg); color: var(--text-primary); padding: 12px 16px; border-radius: 16px; border-bottom-left-radius: 2px; align-self: flex-start; max-width: 85%; font-size: 15px; line-height: 1.5; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">${iconSvg('check')} Transaction added: <strong>${parsed.description}</strong> for ₱${parsed.amount} (${parsed.category || 'Other'}).</div>`;
                         chatMessages.scrollTop = chatMessages.scrollHeight;
                         return;
                     }

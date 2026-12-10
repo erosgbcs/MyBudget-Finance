@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 /* ================= iOS SYSTEM COLORS ================= */
 :root {
@@ -287,7 +287,7 @@ html {
     padding: 0;
     box-sizing: border-box;
     font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display',
-                 'Inter', 'Segoe UI', Roboto, sans-serif;
+                 'Plus Jakarta Sans', 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
@@ -1612,7 +1612,7 @@ body.dark-theme {
 }
 
 /* Neutralize platform-specific typography and improve readability */
-*, *::before, *::after { font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif; }
+*, *::before, *::after { font-family: "Plus Jakarta Sans", "Segoe UI", Roboto, Arial, sans-serif; }
 html { scroll-behavior: smooth; }
 body { background: var(--bg-grouped); color: var(--text-primary); line-height: 1.5; }
 .container {
@@ -1845,3 +1845,14 @@ body.dark-theme .challenge-day.is-saved i{background:#20A879;color:#fff}
 @media(prefers-reduced-motion:no-preference){.feature-shortcut,.calendar-event,.subscription-row{animation:fadeInUp .22s ease both}@keyframes fadeInUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
 
 .budget-action-buttons{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.budget-action-buttons .btn{white-space:nowrap}
+
+
+/* Modern typography and consistent inline SVG icon system */
+:root { --font-ui: "Plus Jakarta Sans", "Segoe UI", Roboto, Arial, sans-serif; }
+html, body, button, input, select, textarea { font-family: var(--font-ui); }
+.ui-icon { width: 1.15em; height: 1.15em; display: inline-block; flex: 0 0 auto; vertical-align: -0.18em; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.ui-icon-lg { width: 1.55em; height: 1.55em; }
+.feature-shortcut > .ui-icon, .more-emoji > .ui-icon { width: 22px; height: 22px; }
+.savings-trophy > .ui-icon, .savings-hero-icon > .ui-icon { width: 42px; height: 42px; }
+.savings-goal-icon > .ui-icon { width: 20px; height: 20px; }
+.achievement-chip .ui-icon { margin-right: 4px; }
