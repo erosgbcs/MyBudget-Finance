@@ -97,6 +97,16 @@
                 <div class="savings-spotlight-stats"><div><strong id="home-savings-total">₱0.00</strong><span>Total saved</span></div><div><strong id="home-savings-goals">0</strong><span>Active goals</span></div><div><strong id="home-savings-streak">0 days</strong><span>Saving streak</span></div></div>
                 <div class="savings-spotlight-bottom"><div class="savings-mini-progress"><span id="home-savings-progress"></span></div><button type="button" class="savings-link" id="home-savings-open">View savings →</button></div>
             </section>
+            <div class="feature-shortcuts glass">
+                <button class="feature-shortcut" data-tab-target="budget"><span>📊</span><b>Smart budget</b><small>Plan & track</small></button>
+                <button class="feature-shortcut" data-tab-target="calendar"><span>🗓️</span><b>Calendar</b><small>Upcoming money</small></button>
+                <button class="feature-shortcut" data-tab-target="emergency"><span>🛟</span><b>Emergency fund</b><small>Build a safety net</small></button>
+                <button class="feature-shortcut" data-tab-target="subscriptions"><span>🔁</span><b>Subscriptions</b><small>Track renewals</small></button>
+            </div>
+            <section class="section glass" id="finance-insights-section">
+                <div class="section-header"><h2>Smart money insights</h2><button class="btn btn-small" id="open-finance-coach">View insights</button></div>
+                <div id="home-finance-insights" class="insight-list"></div>
+            </section>
             <!-- QUICK ADD TEMPLATES -->
             <div class="section glass" id="quick-add-section" style="display: none; padding: 12px 16px; margin-bottom: 16px;">
                 <div class="section-header" style="margin-bottom: 8px;">
@@ -222,6 +232,9 @@
                         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
                         <span>Budget</span>
                     </button>
+                    <button class="more-item" data-tab-target="calendar"><span class="more-emoji">🗓️</span><span>Calendar</span></button>
+                    <button class="more-item" data-tab-target="emergency"><span class="more-emoji">🛟</span><span>Emergency Fund</span></button>
+                    <button class="more-item" data-tab-target="subscriptions"><span class="more-emoji">🔁</span><span>Subscriptions</span></button>
                     <button class="more-item" data-tab-target="settings">
                         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09A1.65 1.65 0 0 0 19.4 15z"/></svg>
                         <span>Settings</span>
@@ -295,11 +308,34 @@
                 <div class="section-header">
                     <h2>Monthly Budget</h2>
                 </div>
-                <div id="budget-progress"></div>
-                <div class="chart-container" style="height:250px; margin-top:20px;">
-                    <canvas id="budgetChart"></canvas>
+                <div class="budget-tools">
+                    <div class="segmented-tabs"><button class="active" data-budget-view="month">Monthly</button><button data-budget-view="week">This week</button></div>
+                    <label class="inline-toggle"><input type="checkbox" id="budget-rollover-toggle"> Roll over unused budget</label>
                 </div>
+                <div id="budget-insight" class="insight-card"></div>
+                <div id="budget-progress"></div>
+                <div class="chart-container" style="height:250px; margin-top:20px;"><canvas id="budgetChart"></canvas></div>
+                <div class="section-header" style="margin-top:18px"><h3>Suggested budgets</h3><div class="budget-action-buttons"><button class="btn btn-small" id="apply-smart-budgets">Apply suggestions</button><button class="btn btn-small" id="generate-ai-budget">✨ AI budget</button></div></div>
+                <div id="smart-budget-suggestions" class="insight-list"></div>
             </div>
+        </div>
+
+        <!-- CALENDAR TAB -->
+        <div class="tab-content" id="tab-calendar">
+            <section class="section glass"><div class="section-header"><div><h2>Money calendar</h2><p class="transaction-meta">Bills, recurring payments, income and savings dates.</p></div><button class="btn btn-small" id="calendar-add-event">＋ Add</button></div>
+                <input type="month" id="calendar-month" class="month-picker"><div id="calendar-summary" class="calendar-summary"></div><div id="calendar-events" class="calendar-events"></div>
+            </section>
+        </div>
+        <!-- EMERGENCY FUND TAB -->
+        <div class="tab-content" id="tab-emergency">
+            <section class="emergency-hero"><span class="eyebrow">YOUR FINANCIAL SAFETY NET</span><h2>Prepare for the unexpected.</h2><p>Build 3–6 months of essential expenses and track how long your fund can support you.</p><div class="emergency-amount" id="emergency-coverage">0.0 months</div><div class="progress-bar"><div class="progress-fill" id="emergency-progress"></div></div><p id="emergency-summary" class="transaction-meta"></p></section>
+            <section class="section glass"><div class="section-header"><h2>Emergency fund settings</h2></div><label for="emergency-months">Target coverage</label><select id="emergency-months"><option value="3">3 months</option><option value="4">4 months</option><option value="5">5 months</option><option value="6">6 months</option></select><label for="emergency-monthly-expense">Essential monthly expenses (₱)</label><input type="number" id="emergency-monthly-expense" min="0" step="100" placeholder="Enter monthly essentials"><label for="emergency-current">Current emergency savings (₱)</label><input type="number" id="emergency-current" min="0" step="100" placeholder="Enter amount saved"><button class="btn" id="save-emergency-settings">Save emergency fund</button></section>
+        </div>
+        <!-- SUBSCRIPTIONS TAB -->
+        <div class="tab-content" id="tab-subscriptions">
+            <section class="section glass"><div class="section-header"><div><h2>Subscriptions</h2><p class="transaction-meta">Know what renews and what it costs.</p></div><button class="btn btn-small" id="subscription-add">＋ Add</button></div>
+                <div class="subscription-totals" id="subscription-totals"></div><div id="subscriptions-list"></div>
+            </section>
         </div>
 
         <!-- SETTINGS TAB -->

@@ -29,7 +29,18 @@ let appPin = localStorage.getItem('mb_pin') || null;
 let recurringTx = safeParse('mb_recurring', []);
 let customCategories = safeParse('mb_custom_categories', []);
 let quickTemplates = safeParse('mb_templates', []);
+let calendarEvents = safeParse('mb_calendar_events', []);
+let subscriptions = safeParse('mb_subscriptions', []);
+let emergencyFund = safeParse('mb_emergency_fund', { months: 3, monthlyExpense: 0, current: 0 });
+let budgetRollover = localStorage.getItem('mb_budget_rollover') === 'true';
+let budgetView = 'month';
+let budgetAlertLog = safeParse('mb_budget_alert_log', {});
 function saveTemplates() { localStorage.setItem('mb_templates', JSON.stringify(quickTemplates)); }
+function saveCalendarEvents() { localStorage.setItem('mb_calendar_events', JSON.stringify(calendarEvents)); }
+function saveSubscriptions() { localStorage.setItem('mb_subscriptions', JSON.stringify(subscriptions)); }
+function saveEmergencyFund() { localStorage.setItem('mb_emergency_fund', JSON.stringify(emergencyFund)); }
+function saveBudgetRollover() { localStorage.setItem('mb_budget_rollover', String(budgetRollover)); }
+function saveBudgetAlertLog() { localStorage.setItem('mb_budget_alert_log', JSON.stringify(budgetAlertLog)); }
 
 const DEFAULT_CATEGORIES = ['Food', 'Transport', 'Shopping', 'Bills', 'Entertainment', 'Health', 'Salary', 'Other Income', 'Other'];
 function getAllCategories() {
@@ -250,10 +261,10 @@ function setDensity(densityVal) { if (!['comfortable', 'compact'].includes(densi
 // ---------- Navigation ----------
 const tabTitles = {
     home: 'MyBudget', transactions: 'Transactions', charts: 'Charts', more: 'More',
-    accounts: 'Accounts', savings: 'Savings', loans: 'Loans', bills: 'Bills', budget: 'Budget', settings: 'Settings'
+    accounts: 'Accounts', savings: 'Savings', loans: 'Loans', bills: 'Bills', budget: 'Smart Budget', calendar: 'Money Calendar', emergency: 'Emergency Fund', subscriptions: 'Subscriptions', settings: 'Settings'
 };
-const subPages = ['accounts', 'savings', 'loans', 'bills', 'budget', 'settings'];
-const addPages = ['accounts', 'savings', 'loans', 'bills', 'budget'];
+const subPages = ['accounts', 'savings', 'loans', 'bills', 'budget', 'calendar', 'emergency', 'subscriptions', 'settings'];
+const addPages = ['accounts', 'savings', 'loans', 'bills', 'budget', 'calendar', 'subscriptions'];
 
 function switchTab(tabId, activeNav = tabId) {
     activeTab = tabId;
@@ -271,7 +282,10 @@ function switchTab(tabId, activeNav = tabId) {
     document.getElementById('header-add-btn').style.display = addPages.includes(tabId) ? 'flex' : 'none';
 
     if (tabId === 'charts') setTimeout(() => renderCharts(), 100);
-    if (tabId === 'budget') setTimeout(() => renderBudgetChart(), 100);
+    if (tabId === 'budget') setTimeout(() => { renderBudgetChart(); renderSmartBudgetSuggestions(); }, 100);
+    if (tabId === 'calendar') renderCalendar();
+    if (tabId === 'emergency') renderEmergencyFund();
+    if (tabId === 'subscriptions') renderSubscriptions();
 }
 
 // ---------- Generic Form Modal Logic ----------
@@ -516,9 +530,24 @@ function addTransaction(description, amount, type, category, accountId, transfer
     }
 }
 
+function syncSavingsChallengeTransactionRemoval(transaction) {
+    if (!transaction?.savingsChallengeGoalId || !Number.isInteger(Number(transaction.savingsChallengeDay))) return;
+    const goal = savings.find(item => item.id === transaction.savingsChallengeGoalId);
+    const challenge = getSavingsChallengeForGoal(transaction.savingsChallengeGoalId);
+    if (!goal || !challenge) return;
+    const day = Number(transaction.savingsChallengeDay);
+    const deposit = challenge.deposits?.[String(day)];
+    const amount = typeof deposit === 'object' ? Number(deposit.amount) || 0 : Number(deposit) || 0;
+    if (amount > 0) goal.current = Math.max(0, (Number(goal.current) || 0) - amount);
+    challenge.completedDays = (challenge.completedDays || []).filter(value => Number(value) !== day);
+    if (challenge.deposits) delete challenge.deposits[String(day)];
+    saveSavings(); saveSavingsChallenge();
+}
+
 function deleteTransaction(id) {
     const t = transactions.find(tx => tx.id === id);
     if (!t) return;
+    syncSavingsChallengeTransactionRemoval(t);
     if (t.transferGroupId) {
         transactions.filter(tx => tx.transferGroupId === t.transferGroupId).forEach(tx => {
             const acc = accounts.find(a => a.id === tx.accountId);
@@ -554,12 +583,18 @@ function getCategorySpending(monthKey) {
 }
 
 function checkBudgetAlerts(category) {
-    const monthBudgets = budgets[getMonthKey()] || {};
+    const monthKey = getMonthKey(), monthBudgets = budgets[monthKey] || {};
     if (!monthBudgets[category]) return;
-    const limit = monthBudgets[category];
-    const spent = getCategorySpending(getMonthKey())[category] || 0;
-    if (spent >= limit) showToast(`Budget exceeded for ${category}!`, 'warning');
-    else if (spent >= 0.8 * limit) showToast(`Approaching budget for ${category}.`, 'warning');
+    const limit = getEffectiveBudgetLimit(category, monthKey);
+    const spent = getCategorySpending(monthKey)[category] || 0;
+    const pct = spent / limit, level = pct >= 1 ? 100 : pct >= .8 ? 80 : pct >= .5 ? 50 : 0;
+    if (!level) return;
+    const key = `${monthKey}:${category}:${level}`;
+    if (budgetAlertLog[key]) return;
+    budgetAlertLog[key] = true; saveBudgetAlertLog();
+    if (level === 100) showToast(`100% budget alert: ${category} has reached its limit.`, 'warning');
+    else if (level === 80) showToast(`80% budget alert: ${category} is nearing its limit.`, 'warning');
+    else showToast(`50% budget update: ${category} has used half its budget.`, 'info');
 }
 
 function getNetWorth() {
@@ -655,35 +690,133 @@ function getSelectedChallengeGoal() {
     const id = select?.value || savingsChallenge?.goalId;
     return savings.find(goal => goal.id === id) || savings[0] || null;
 }
+function getSavingsChallengeForGoal(goalId) {
+    if (!savingsChallenge) return null;
+    if (!savingsChallenge.challenges || Array.isArray(savingsChallenge.completedDays)) {
+        const legacy = savingsChallenge;
+        savingsChallenge = {
+            version: 2,
+            challenges: legacy.goalId ? { [legacy.goalId]: {
+                ...legacy,
+                deposits: legacy.deposits || {},
+                duration: Number(legacy.duration) || 0
+            }} : {}
+        };
+        saveSavingsChallenge();
+    }
+    return savingsChallenge.challenges?.[goalId] || null;
+}
+
 function startSavingsChallenge() {
     const goal = getSelectedChallengeGoal();
     if (!goal) { showToast('Create a savings goal first to start a challenge.', 'error'); return; }
     const plan = getChallengePlan(goal);
-    if (!savingsChallenge || Array.isArray(savingsChallenge.completedDays) || !savingsChallenge.challenges) {
-        const legacy = savingsChallenge && savingsChallenge.goalId ? { [savingsChallenge.goalId]: savingsChallenge } : {};
-        savingsChallenge = { challenges: legacy };
+    if (plan.remaining <= 0) { showToast('This savings goal is already complete.', 'success'); return; }
+    const existingChallenge = getSavingsChallengeForGoal(goal.id);
+    if (existingChallenge && Object.keys(existingChallenge.deposits || {}).length) {
+        showToast('Undo this challenge’s saved days before restarting so every deposit stays linked to its record.', 'warning');
+        return;
     }
-    savingsChallenge.challenges[goal.id] = { goalId: goal.id, startDate: getDayKeyFromDate(new Date()), duration: plan.duration, dailyAmount: plan.dailyAmount, completedDays: [] };
+    if (!savingsChallenge || !savingsChallenge.challenges || Array.isArray(savingsChallenge.completedDays)) {
+        const legacy = savingsChallenge && savingsChallenge.goalId ? { [savingsChallenge.goalId]: savingsChallenge } : {};
+        savingsChallenge = { version: 2, challenges: legacy };
+    }
+    // Freeze the plan at start so deposits do not shorten the challenge unexpectedly.
+    savingsChallenge.challenges[goal.id] = {
+        goalId: goal.id,
+        startDate: getDayKeyFromDate(new Date()),
+        duration: plan.duration,
+        dailyAmount: plan.dailyAmount,
+        targetAtStart: Number(goal.target) || 0,
+        startingAmount: Number(goal.current) || 0,
+        completedDays: [],
+        deposits: {}
+    };
     saveSavingsChallenge();
     renderSavingsChallenge();
     showToast('Your personalized savings challenge has started!', 'success');
 }
+
 function toggleSavingsChallengeDay(day) {
-    if (!savingsChallenge || !savingsChallenge.startDate) return;
-    const goal = savings.find(item => item.id === document.getElementById('challenge-goal-select')?.value);
-    const challenge = savingsChallenge?.challenges?.[goal?.id] || (savingsChallenge?.goalId === goal?.id ? savingsChallenge : null);
-    if (!goal || !challenge) return;
-    const duration = getChallengePlan(goal).duration;
+    const goal = getSelectedChallengeGoal();
+    const challenge = goal ? getSavingsChallengeForGoal(goal.id) : null;
+    if (!goal || !challenge || !challenge.startDate) return;
+    const duration = Math.max(1, Number(challenge.duration) || getChallengePlan(goal).duration);
     const start = new Date(challenge.startDate + 'T00:00:00');
     const today = new Date(); today.setHours(0,0,0,0);
     const elapsed = Math.max(1, Math.floor((today - start) / 86400000) + 1);
-    if (day > Math.min(duration, elapsed)) return;
-    const completed = new Set(challenge.completedDays || []);
-    if (completed.has(day)) completed.delete(day); else completed.add(day);
+    if (!Number.isInteger(day) || day < 1 || day > Math.min(duration, elapsed)) return;
+
+    challenge.completedDays = Array.isArray(challenge.completedDays) ? challenge.completedDays : [];
+    challenge.deposits = challenge.deposits && typeof challenge.deposits === 'object' ? challenge.deposits : {};
+    const completed = new Set(challenge.completedDays);
+    const depositKey = String(day);
+
+    if (completed.has(day)) {
+        // Reverse only deposits created by this challenge; legacy checkmarks have no financial effect.
+        const prior = challenge.deposits[depositKey];
+        const priorDeposit = typeof prior === 'object' ? Number(prior.amount) || 0 : Number(prior) || 0;
+        if (priorDeposit > 0) {
+            goal.current = Math.max(0, (Number(goal.current) || 0) - priorDeposit);
+            const linkedTransaction = typeof prior === 'object' ? transactions.find(tx => tx.id === prior.transactionId) : null;
+            if (linkedTransaction) {
+                const account = accounts.find(item => item.id === linkedTransaction.accountId);
+                if (account) account.balance -= Number(linkedTransaction.amount) || 0;
+                transactions = transactions.filter(tx => tx.id !== linkedTransaction.id);
+                saveAccounts(); saveTransactions();
+            }
+            delete challenge.deposits[depositKey];
+            if ((Number(goal.current) || 0) === 0) goal.savingDates = [];
+        }
+        completed.delete(day);
+    } else {
+        const remaining = Math.max(0, (Number(goal.target) || 0) - (Number(goal.current) || 0));
+        if (remaining <= 0) {
+            showToast('Your savings goal is already complete.', 'success');
+            return;
+        }
+        const deposit = Math.min(Math.max(0, Number(challenge.dailyAmount) || 0), remaining);
+        if (deposit <= 0) return;
+        const account = accounts.find(item => item.id === goal.accountId);
+        if (!account) {
+            showToast('The wallet linked to this savings goal could not be found.', 'error');
+            return;
+        }
+        if ((Number(account.balance) || 0) < deposit) {
+            showToast('Insufficient wallet balance for this savings deposit.', 'error');
+            return;
+        }
+        const transactionId = Date.now() + Math.random();
+        const depositTransaction = {
+            id: transactionId,
+            type: 'transfer',
+            description: `Savings challenge deposit · ${goal.name} · Day ${day}`,
+            amount: -deposit,
+            category: 'Savings',
+            accountId: account.id,
+            date: new Date().toISOString(),
+            savingsChallengeGoalId: goal.id,
+            savingsChallengeDay: day
+        };
+        transactions.push(depositTransaction);
+        account.balance -= deposit;
+        goal.current = (Number(goal.current) || 0) + deposit;
+        goal.savingDates = [...new Set([...(goal.savingDates || []), getDayKeyFromDate(new Date())])];
+        challenge.deposits[depositKey] = { amount: deposit, transactionId };
+        completed.add(day);
+        saveTransactions();
+        saveAccounts();
+    }
+
     challenge.completedDays = [...completed].sort((a,b)=>a-b);
+    saveSavings();
     saveSavingsChallenge();
     renderSavingsChallenge();
+    renderSavings();
+    renderAll();
+    showToast(completed.has(day) ? 'Savings deposit added to your goal!' : 'Challenge deposit reversed.', 'success');
 }
+
 function renderSavingsChallenge() {
     const grid = document.getElementById('challenge-days');
     if (!grid) return;
@@ -699,7 +832,7 @@ function renderSavingsChallenge() {
         goalSelect.disabled = !savings.length;
     }
     const goal = getSelectedChallengeGoal();
-    const challenge = goal ? (savingsChallenge?.challenges?.[goal.id] || (savingsChallenge?.goalId === goal.id ? savingsChallenge : null)) : null;
+    const challenge = goal ? getSavingsChallengeForGoal(goal.id) : null;
     const started = !!(challenge && challenge.startDate);
     if (!goal) {
         if (countEl) countEl.textContent = '0 / 0';
@@ -710,14 +843,14 @@ function renderSavingsChallenge() {
         return;
     }
     const plan = getChallengePlan(goal);
-    const duration = plan.duration;
+    const duration = started ? Math.max(1, Number(challenge.duration) || plan.duration) : plan.duration;
     const completed = new Set(started ? (challenge.completedDays || []) : []);
     const startDate = started ? new Date(challenge.startDate + 'T00:00:00') : null;
     const today = new Date(); today.setHours(0,0,0,0);
     const elapsed = started ? Math.max(1, Math.min(duration, Math.floor((today - startDate) / 86400000) + 1)) : 0;
     const count = completed.size;
     if (countEl) countEl.textContent = `${count} / ${duration}`;
-    if (description) description.textContent = `Save about ${formatCurrency(plan.dailyAmount)} per day toward ${goal.name}. Your ${formatCurrency(plan.remaining)} remaining target creates a ${duration}-day challenge.`;
+    if (description) description.textContent = `Save about ${formatCurrency(started ? (Number(challenge.dailyAmount) || plan.dailyAmount) : plan.dailyAmount)} per day toward ${goal.name}. ${started ? `Your challenge was planned for ${duration} days.` : `Your ${formatCurrency(plan.remaining)} remaining target creates a ${duration}-day challenge.`}`;
     if (statusEl) statusEl.textContent = !started ? `Ready to begin · ${duration} days planned.` : count >= duration ? 'Amazing! You completed this savings challenge.' : `${Math.max(0,duration-count)} challenge days remaining · ${Math.max(0,duration-elapsed)} calendar days ahead.`;
     if (startBtn) { startBtn.textContent = !started ? 'Start challenge' : count >= duration ? 'Start again' : 'Restart'; startBtn.classList.toggle('challenge-restart', started); }
     grid.innerHTML = Array.from({length:duration}, (_,index) => {
@@ -994,27 +1127,152 @@ function renderTransactionPreview() {
     });
 }
 
+function getBudgetSpentForView(category) {
+    if (budgetView === 'month') return getCategorySpending(getMonthKey())[category] || 0;
+    const now = new Date(), start = new Date(now); start.setDate(now.getDate() - ((now.getDay() + 6) % 7)); start.setHours(0,0,0,0);
+    return transactions.filter(t => t.type === 'expense' && (t.category || 'Other') === category && new Date(t.date) >= start && new Date(t.date) <= now).reduce((sum,t)=>sum+Math.abs(Number(t.amount)||0),0);
+}
+function getEffectiveBudgetLimit(category, monthKey = getMonthKey()) {
+    const current = Number((budgets[monthKey] || {})[category]) || 0;
+    if (!budgetRollover || !current) return current;
+    const [year, month] = monthKey.split('-').map(Number); const previous = new Date(year, month - 2, 1);
+    const previousKey = `${previous.getFullYear()}-${String(previous.getMonth()+1).padStart(2,'0')}`;
+    const priorLimit = Number((budgets[previousKey] || {})[category]) || 0;
+    const priorSpent = getCategorySpending(previousKey)[category] || 0;
+    return current + Math.max(0, priorLimit - priorSpent);
+}
 function renderBudgets() {
-    const mk = getMonthKey();
-    const spend = getCategorySpending(mk);
-    const container = document.getElementById('budget-progress');
+    const mk = getMonthKey(), container = document.getElementById('budget-progress');
+    if (!container) return;
     container.innerHTML = '';
     const b = budgets[mk] || {};
-    if (!Object.keys(b).length) { container.innerHTML = `<div class="empty-state">No budgets set for this month. Tap + to add.</div>`; return; }
+    if (!Object.keys(b).length) { container.innerHTML = `<div class="empty-state">No budgets set for this month. Add a category limit or apply smart suggestions.</div>`; }
     Object.keys(b).forEach(cat => {
-        const lim = b[cat], sp = spend[cat] || 0, pct = lim > 0 ? (sp / lim) * 100 : 0;
-        const over = pct >= 100, warn = pct >= 80 && pct < 100;
-        const div = document.createElement('div');
-        div.className = 'budget-item';
-        div.innerHTML = `
-            <div class="budget-header">
-                <span>${cat} ${over ? '<span class="dot over"></span>' : warn ? '<span class="dot warning"></span>' : ''}</span>
-                <span>${formatCurrency(sp)} / ${formatCurrency(lim)} (${Math.round(pct)}%)</span>
-            </div>
-            <div class="progress-bar"><div class="progress-fill ${over ? 'over' : warn ? 'warning' : ''}" style="width: ${Math.min(100, pct)}%"></div></div>
-        `;
+        const monthlyLimit = getEffectiveBudgetLimit(cat);
+        const now = new Date(), daysInMonth = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
+        const lim = budgetView === 'week' ? monthlyLimit * 7 / daysInMonth : monthlyLimit;
+        const sp = getBudgetSpentForView(cat), pct = lim > 0 ? (sp / lim) * 100 : 0;
+        const over = pct >= 100, warn = pct >= 80 && pct < 100, half = pct >= 50 && pct < 80;
+        const [yy,mm]=mk.split('-').map(Number), prevDate=new Date(yy,mm-2,1), prevKey=`${prevDate.getFullYear()}-${String(prevDate.getMonth()+1).padStart(2,'0')}`;
+        const previousSpent=getCategorySpending(prevKey)[cat]||0;
+        const div = document.createElement('div'); div.className = 'budget-item';
+        div.innerHTML = `<div class="budget-header"><span>${cat} ${over ? '<span class="dot over"></span>' : warn ? '<span class="dot warning"></span>' : half ? '<span class="dot info"></span>' : ''}</span><span>${formatCurrency(sp)} / ${formatCurrency(lim)} (${Math.round(pct)}%)</span></div><div class="progress-bar"><div class="progress-fill ${over ? 'over' : warn ? 'warning' : ''}" style="width:${Math.min(100,pct)}%"></div></div><small class="transaction-meta">${over ? 'Over budget' : warn ? 'Near limit — slow down' : half ? 'Halfway through your limit' : `${formatCurrency(Math.max(0,lim-sp))} remaining`} · Last month: ${formatCurrency(previousSpent)}</small>`;
         container.appendChild(div);
     });
+    const insight = document.getElementById('budget-insight');
+    if (insight) insight.textContent = budgetView === 'week' ? 'Weekly view: spending since Monday compared with your monthly category limits.' : (budgetRollover ? 'Monthly view with unused budget carried forward from last month.' : 'Monthly view. Alerts appear at 50%, 80%, and 100% of each category limit.');
+    const toggle = document.getElementById('budget-rollover-toggle'); if (toggle) toggle.checked = budgetRollover;
+}
+function getSmartBudgetRecommendations() {
+    const result = {};
+    const now = new Date();
+    for (const cat of getAllCategories()) {
+        const monthly = [];
+        for (let offset=1; offset<=3; offset++) { const d=new Date(now.getFullYear(),now.getMonth()-offset,1); const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; monthly.push(getCategorySpending(key)[cat]||0); }
+        const values = monthly.filter(v=>v>0); if (values.length) result[cat] = Math.ceil((values.reduce((a,b)=>a+b,0)/values.length)*1.1/100)*100;
+    }
+    return result;
+}
+function renderSmartBudgetSuggestions() {
+    const node=document.getElementById('smart-budget-suggestions'); if(!node)return;
+    const rec=getSmartBudgetRecommendations(); const entries=Object.entries(rec).sort((a,b)=>b[1]-a[1]).slice(0,6);
+    node.innerHTML=entries.length?entries.map(([cat,amount])=>`<div class="insight-row"><span>${cat}</span><strong>${formatCurrency(amount)} / mo</strong></div>`).join(''):'<p class="transaction-meta">Add a few months of expenses to receive personalized budget suggestions.</p>';
+}
+
+
+// ---------- Complete Finance App: Phases 3–6 ----------
+function renderHomeFinanceInsights() {
+    const node=document.getElementById('home-finance-insights'); if(!node)return;
+    const rec=getSmartBudgetRecommendations(), top=Object.entries(getCategorySpending(getMonthKey())).sort((a,b)=>b[1]-a[1])[0];
+    const due=bills.filter(b=>!b.paid && b.dueDate && new Date(b.dueDate+'T00:00:00')>=new Date(new Date().toDateString())).length;
+    const monthlyIncome=getMonthlyIncomeExpense().income||0, target=Number(emergencyFund.monthlyExpense)||0;
+    const messages=[];
+    if(top) messages.push(`Top spending category: ${top[0]} at ${formatCurrency(top[1])} this month.`);
+    if(due) messages.push(`${due} unpaid bill${due===1?'':'s'} upcoming.`);
+    if(target && emergencyFund.current/target<3) messages.push(`Emergency fund: ${(emergencyFund.current/target).toFixed(1)} months of essential expenses saved.`);
+    if(!top && !due) messages.push(monthlyIncome>0?'Your spending is under observation. Keep recording transactions to unlock deeper insights.':'Add transactions to start receiving personalized money insights.');
+    node.innerHTML=messages.slice(0,3).map(m=>`<div class="insight-row"><span>💡 ${m}</span></div>`).join('');
+}
+function addCalendarEvent() {
+    const title=prompt('Event name (e.g. Salary, rent, insurance):'); if(!title)return;
+    const date=prompt('Date (YYYY-MM-DD):',new Date().toISOString().slice(0,10)); if(!date || !/^\d{4}-\d{2}-\d{2}$/.test(date))return showToast('Enter a valid date.','warning');
+    const amount=Number(prompt('Amount in pesos (enter 0 if not applicable):','0'))||0;
+    calendarEvents.push({id:'cal'+Date.now(),title:title.trim(),date,amount,kind:'event'}); saveCalendarEvents(); renderCalendar(); showToast('Calendar event added.','success');
+}
+function renderCalendar() {
+    const list=document.getElementById('calendar-events'); if(!list)return;
+    const picker=document.getElementById('calendar-month'); if(picker&&!picker.value)picker.value=new Date().toISOString().slice(0,7);
+    const month=picker?.value||new Date().toISOString().slice(0,7);
+    const rows=[];
+    bills.filter(b=>!b.paid && b.dueDate?.startsWith(month)).forEach(b=>rows.push({date:b.dueDate,title:b.name,amount:b.amount,kind:'Bill',status:'Due'}));
+    recurringTx.filter(r=>r.nextDate?.slice(0,7)===month).forEach(r=>rows.push({date:r.nextDate.slice(0,10),title:r.description,amount:Math.abs(r.amount),kind:'Recurring',status:r.type}));
+    calendarEvents.filter(e=>e.date?.startsWith(month)).forEach(e=>rows.push({date:e.date,title:e.title,amount:e.amount,kind:'Event',status:''}));
+    savings.forEach(g=>(g.savingDates||[]).filter(d=>d.startsWith(month)).forEach(d=>rows.push({date:d,title:`Savings: ${g.name}`,amount:0,kind:'Savings',status:'Saved'})));
+    rows.sort((a,b)=>a.date.localeCompare(b.date));
+    const total=rows.reduce((sum,r)=>sum+(r.kind==='Bill'||r.kind==='Recurring'?Number(r.amount)||0:0),0);
+    const summary=document.getElementById('calendar-summary'); if(summary)summary.innerHTML=`<div><strong>${rows.length}</strong><span>Scheduled items</span></div><div><strong>${formatCurrency(total)}</strong><span>Upcoming payments</span></div>`;
+    list.innerHTML=rows.length?rows.map(r=>`<div class="calendar-event"><div class="calendar-date"><b>${new Date(r.date+'T00:00:00').getDate()}</b><small>${new Date(r.date+'T00:00:00').toLocaleDateString(undefined,{month:'short'})}</small></div><div class="calendar-event-main"><strong>${r.title}</strong><small>${r.kind}${r.status?' · '+r.status:''}</small></div><b>${r.amount?formatCurrency(r.amount):'—'}</b></div>`).join(''):'<div class="empty-state">No scheduled items for this month. Add an event or create a bill.</div>';
+}
+function renderEmergencyFund() {
+    const months=Number(emergencyFund.months)||3, expense=Number(emergencyFund.monthlyExpense)||0, current=Number(emergencyFund.current)||0, target=expense*months, coverage=expense>0?current/expense:0;
+    const coverageNode=document.getElementById('emergency-coverage'); if(!coverageNode)return;
+    coverageNode.textContent=`${coverage.toFixed(1)} months`;
+    document.getElementById('emergency-progress').style.width=`${target?Math.min(100,current/target*100):0}%`;
+    document.getElementById('emergency-summary').textContent=expense?`${formatCurrency(current)} saved of ${formatCurrency(target)} target (${months} months). ${formatCurrency(Math.max(0,target-current))} remaining.`:'Set your essential monthly expenses to calculate a target.';
+    document.getElementById('emergency-months').value=String(months); document.getElementById('emergency-monthly-expense').value=expense||''; document.getElementById('emergency-current').value=current||'';
+}
+function saveEmergencyFundFromForm() {
+    emergencyFund={months:Number(document.getElementById('emergency-months').value)||3,monthlyExpense:Math.max(0,Number(document.getElementById('emergency-monthly-expense').value)||0),current:Math.max(0,Number(document.getElementById('emergency-current').value)||0)};
+    saveEmergencyFund(); renderEmergencyFund(); renderHomeFinanceInsights(); showToast('Emergency fund updated.','success');
+}
+function addSubscription() {
+    const name=prompt('Subscription name (e.g. music, cloud storage):'); if(!name)return;
+    const amount=Number(prompt('Renewal amount in pesos:','0')); if(!(amount>0))return showToast('Enter a valid amount.','warning');
+    const cycle=(prompt('Billing cycle: monthly or yearly','monthly')||'monthly').toLowerCase()==='yearly'?'yearly':'monthly';
+    const renewal=prompt('Next renewal date (YYYY-MM-DD):',new Date().toISOString().slice(0,10)); if(!renewal||!/^\d{4}-\d{2}-\d{2}$/.test(renewal))return showToast('Enter a valid renewal date.','warning');
+    subscriptions.push({id:'sub'+Date.now(),name:name.trim(),amount,cycle,renewal,active:true}); saveSubscriptions(); renderSubscriptions(); showToast('Subscription added.','success');
+}
+function renderSubscriptions() {
+    const list=document.getElementById('subscriptions-list'); if(!list)return;
+    const active=subscriptions.filter(s=>s.active!==false), monthly=active.reduce((sum,s)=>sum+(Number(s.amount)||0)/(s.cycle==='yearly'?12:1),0);
+    document.getElementById('subscription-totals').innerHTML=`<div><strong>${formatCurrency(monthly)}</strong><span>Monthly equivalent</span></div><div><strong>${formatCurrency(monthly*12)}</strong><span>Annual cost</span></div><div><strong>${active.length}</strong><span>Active</span></div>`;
+    list.innerHTML=subscriptions.length?subscriptions.map(s=>`<div class="subscription-row"><div><strong>${s.name}</strong><small>${s.cycle==='yearly'?'Yearly':'Monthly'} · Renews ${s.renewal||'Not set'}${s.active===false?' · Paused':''}</small></div><strong>${formatCurrency(s.amount)}</strong><div class="subscription-actions"><button class="btn btn-small" data-sub-toggle="${s.id}">${s.active===false?'Resume':'Pause'}</button><button class="btn btn-small btn-danger" data-sub-delete="${s.id}">Delete</button></div></div>`).join(''):'<div class="empty-state">No subscriptions yet. Add services to track monthly and annual costs.</div>';
+}
+function runSmartBudgetGenerator() {
+    const rec=getSmartBudgetRecommendations(), month=getMonthKey(); if(!Object.keys(rec).length)return showToast('Not enough expense history yet. Add transactions from previous months.','info');
+    if(!budgets[month])budgets[month]={}; Object.entries(rec).forEach(([cat,amount])=>{if(!budgets[month][cat])budgets[month][cat]=amount;});
+    saveBudgets(); renderBudgets(); renderBudgetChart(); renderSmartBudgetSuggestions(); showToast('Smart budget suggestions applied.','success');
+}
+async function generateAIBudget() {
+    const button=document.getElementById('generate-ai-budget'); if(button){button.disabled=true;button.textContent='Thinking…';}
+    try {
+        const context=generateFinancialContext();
+        const categories=getAllCategories();
+        const response=await askBudgetQuestion(`Create a realistic monthly budget using ONLY my supplied financial records. Use only these categories: ${categories.join(', ')}. Base limits on my actual spending history and income; do not invent expenses. Return ONLY valid JSON in this shape: {"budgets":{"Food":2500,"Transport":1000}}. Include only categories supported by my records.`,context);
+        const raw=String(response.text||'').replace(/```json/gi,'').replace(/```/g,'').trim();
+        const match=raw.match(/\{[\s\S]*\}/); if(!match)throw new Error('The AI did not return a valid budget.');
+        const parsed=JSON.parse(match[0]), proposed=parsed.budgets;
+        if(!proposed||typeof proposed!=='object'||Array.isArray(proposed))throw new Error('The AI budget format was invalid.');
+        const valid={}; Object.entries(proposed).forEach(([cat,value])=>{const amount=Number(value);if(categories.includes(cat)&&Number.isFinite(amount)&&amount>0)valid[cat]=Math.round(amount*100)/100;});
+        if(!Object.keys(valid).length)throw new Error('No usable budget limits were returned.');
+        const month=getMonthKey(); if(!budgets[month])budgets[month]={}; Object.assign(budgets[month],valid); saveBudgets(); renderBudgets(); renderBudgetChart(); renderSmartBudgetSuggestions(); showToast('AI budget generated and applied.','success');
+    } catch(error) { showToast('AI budget failed: '+error.message,'warning'); }
+    finally { if(button){button.disabled=false;button.textContent='✨ AI budget';} }
+}
+async function openFinanceCoach() {
+    const context=generateFinancialContext();
+    try {
+        const response=await askBudgetQuestion('Act as my spending coach. Review my recent spending, identify unusual or high categories, suggest realistic savings actions, and summarize my monthly cash flow. Use only the supplied data.',context);
+        document.getElementById('chat-modal').classList.add('open');
+        const messages=document.getElementById('chat-messages'); messages.innerHTML+=`<div class="ai-report-message">${formatAIText(response.text)}</div>`; messages.scrollTop=messages.scrollHeight;
+    } catch(error) { showToast('Finance coach unavailable: '+error.message,'warning'); }
+}
+function checkUpcomingReminders() {
+    const now=new Date(); now.setHours(0,0,0,0); const horizon=new Date(now); horizon.setDate(horizon.getDate()+3);
+    const due=bills.filter(b=>!b.paid&&b.dueDate).filter(b=>{const d=new Date(b.dueDate+'T00:00:00');return d>=now&&d<=horizon;});
+    const renew=subscriptions.filter(s=>s.active!==false&&s.renewal).filter(s=>{const d=new Date(s.renewal+'T00:00:00');return d>=now&&d<=horizon;});
+    if(due.length||renew.length) showToast(`${due.length+renew.length} bill or subscription renewal(s) due within 3 days.`,'info');
+    if(notificationsEnabled && 'Notification' in window && Notification.permission==='granted') [...due.map(b=>({title:b.name,date:b.dueDate})),...renew.map(s=>({title:s.name,date:s.renewal}))].forEach(item=>new Notification('MyBudget reminder',{body:`${item.title} is due on ${item.date}.`}));
 }
 
 // ---------- Charts ----------
@@ -1110,8 +1368,8 @@ function renderBudgetChart() {
     budgetChartInstance = new Chart(canvas.getContext('2d'), {
         type: 'bar',
         data: { labels: Object.keys(b), datasets: [
-            { label: 'Budget', data: Object.values(b), backgroundColor: withAlpha(c.accent, 0.7), borderColor: c.accent, borderWidth: 1, borderRadius: 6 },
-            { label: 'Actual', data: Object.keys(b).map(k => sp[k] || 0), backgroundColor: withAlpha(c.expense, 0.7), borderColor: c.expense, borderWidth: 1, borderRadius: 6 }
+            { label: budgetView === 'week' ? 'Weekly allowance' : 'Budget', data: Object.keys(b).map(k => budgetView === 'week' ? getEffectiveBudgetLimit(k) * 7 / new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate() : getEffectiveBudgetLimit(k)), backgroundColor: withAlpha(c.accent, 0.7), borderColor: c.accent, borderWidth: 1, borderRadius: 6 },
+            { label: budgetView === 'week' ? 'This week' : 'Actual', data: Object.keys(b).map(k => budgetView === 'week' ? getBudgetSpentForView(k) : sp[k] || 0), backgroundColor: withAlpha(c.expense, 0.7), borderColor: c.expense, borderWidth: 1, borderRadius: 6 }
         ]},
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: c.labelPrimary } } }, scales: { y: { beginAtZero: true, ticks: { callback: v => '₱' + v, color: c.label }, grid: { color: c.grid } }, x: { ticks: { color: c.label }, grid: { display: false } } } }
     });
@@ -1212,6 +1470,10 @@ function renderAll() {
     renderHealthScore();
     renderQuickAdds();
     renderRecurring();
+    renderHomeFinanceInsights();
+    if (document.getElementById('tab-calendar')?.classList.contains('active')) renderCalendar();
+    if (document.getElementById('tab-emergency')?.classList.contains('active')) renderEmergencyFund();
+    if (document.getElementById('tab-subscriptions')?.classList.contains('active')) renderSubscriptions();
     recordNetWorthSnapshot();
     updateBillBadge();
     if (document.getElementById('tab-charts').classList.contains('active')) renderCharts();
@@ -1237,13 +1499,70 @@ function updateBillBadge() {
 }
 
 // ---------- Backup & Restore ----------
+function getBackupPayload() {
+    return {
+        backupVersion: 3,
+        app: 'MyBudget Finance',
+        exportedAt: new Date().toISOString(),
+        accounts, transactions, budgets, savings, savingsChallenge,
+        loans, bills, netWorthHistory, recurringTx, customCategories, quickTemplates,
+        calendarEvents, subscriptions, emergencyFund, budgetRollover,
+        settings: {
+            isDarkMode, transparency, currentPalette, fontSize, density, notificationsEnabled
+        }
+    };
+}
+
 function backupData() {
-    const data = { accounts, transactions, budgets, savings, loans, bills, netWorthHistory, settings: { isDarkMode, transparency, currentPalette, fontSize, density, notificationsEnabled } };
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-    a.download = `mybudget-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    showToast('Backup downloaded!', 'success');
+    try {
+        const data = getBackupPayload();
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `mybudget-backup-v${data.backupVersion}-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Complete backup downloaded!', 'success');
+    } catch (error) {
+        console.error('Backup failed:', error);
+        showToast('Backup failed. Check available device storage.', 'error');
+    }
+}
+
+function validateBackupData(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid backup file.');
+    if (!Array.isArray(data.accounts) || !Array.isArray(data.transactions)) {
+        throw new Error('Backup must contain valid accounts and transactions.');
+    }
+    const arrayKeys = ['savings', 'loans', 'bills', 'netWorthHistory', 'recurringTx', 'customCategories', 'quickTemplates', 'calendarEvents', 'subscriptions'];
+    for (const key of arrayKeys) {
+        if (data[key] !== undefined && !Array.isArray(data[key])) throw new Error(`Invalid ${key} data in backup.`);
+    }
+    if (data.budgets !== undefined && (!data.budgets || typeof data.budgets !== 'object' || Array.isArray(data.budgets))) {
+        throw new Error('Invalid budgets data in backup.');
+    }
+    if (data.savingsChallenge !== undefined && data.savingsChallenge !== null &&
+        (typeof data.savingsChallenge !== 'object' || Array.isArray(data.savingsChallenge))) {
+        throw new Error('Invalid savings challenge data in backup.');
+    }
+    if (data.emergencyFund !== undefined && (!data.emergencyFund || typeof data.emergencyFund !== 'object' || Array.isArray(data.emergencyFund))) throw new Error('Invalid emergency fund data in backup.');
+    if (data.budgetRollover !== undefined && typeof data.budgetRollover !== 'boolean') throw new Error('Invalid budget rollover setting in backup.');
+    if (data.settings !== undefined && (!data.settings || typeof data.settings !== 'object' || Array.isArray(data.settings))) {
+        throw new Error('Invalid settings in backup.');
+    }
+    return true;
+}
+
+function createPreRestoreRecoverySnapshot() {
+    try {
+        const snapshot = getBackupPayload();
+        localStorage.setItem('mb_pre_restore_recovery', JSON.stringify(snapshot));
+        return true;
+    } catch (error) {
+        console.warn('Could not create pre-restore recovery snapshot:', error);
+        return false;
+    }
 }
 
 function exportCSV() {
@@ -1283,28 +1602,54 @@ function clearAllData() {
 }
 
 function restoreData(file) {
+    if (!file) return;
     const reader = new FileReader();
     reader.onload = (e) => {
         try {
             const data = JSON.parse(e.target.result);
-            if (!data.accounts || !data.transactions || !confirm('Overwrite current data?')) return;
-            accounts = data.accounts; transactions = data.transactions;
-            budgets = data.budgets || {}; savings = data.savings; loans = data.loans;
-            bills = data.bills; netWorthHistory = data.netWorthHistory || [];
-            if (data.settings) {
-                isDarkMode = data.settings.isDarkMode || false;
-                transparency = data.settings.transparency || 0.65;
-                currentPalette = data.settings.currentPalette || 'default';
-                fontSize = data.settings.fontSize || 'medium';
-                density = data.settings.density || 'comfortable';
-                notificationsEnabled = data.settings.notificationsEnabled || false;
-            }
-            saveAccounts(); saveTransactions(); saveBudgets(); saveSavings(); saveLoans(); saveBills(); saveNetWorthHistory();
+            validateBackupData(data);
+            if (!confirm('Restore this backup and replace the matching MyBudget records? A recovery snapshot of your current data will be saved first.')) return;
+
+            createPreRestoreRecoverySnapshot();
+
+            // Required records come from the backup. Optional records absent in older backups
+            // remain untouched, preventing legacy restores from erasing newer app data.
+            accounts = data.accounts;
+            transactions = data.transactions;
+            if (data.budgets !== undefined) budgets = data.budgets;
+            if (data.savings !== undefined) savings = data.savings;
+            if (data.savingsChallenge !== undefined) savingsChallenge = data.savingsChallenge;
+            if (data.loans !== undefined) loans = data.loans;
+            if (data.bills !== undefined) bills = data.bills;
+            if (data.netWorthHistory !== undefined) netWorthHistory = data.netWorthHistory;
+            if (data.recurringTx !== undefined) recurringTx = data.recurringTx;
+            if (data.customCategories !== undefined) customCategories = data.customCategories;
+            if (data.quickTemplates !== undefined) quickTemplates = data.quickTemplates;
+            if (data.calendarEvents !== undefined) calendarEvents = data.calendarEvents;
+            if (data.subscriptions !== undefined) subscriptions = data.subscriptions;
+            if (data.emergencyFund !== undefined && data.emergencyFund && typeof data.emergencyFund === 'object' && !Array.isArray(data.emergencyFund)) emergencyFund = data.emergencyFund;
+            if (typeof data.budgetRollover === 'boolean') budgetRollover = data.budgetRollover;
+
+            const settings = data.settings || {};
+            if (typeof settings.isDarkMode === 'boolean') isDarkMode = settings.isDarkMode;
+            if (Number.isFinite(Number(settings.transparency))) transparency = Number(settings.transparency);
+            if (typeof settings.currentPalette === 'string' && settings.currentPalette) currentPalette = settings.currentPalette;
+            if (typeof settings.fontSize === 'string') fontSize = settings.fontSize;
+            if (typeof settings.density === 'string') density = settings.density;
+            if (typeof settings.notificationsEnabled === 'boolean') notificationsEnabled = settings.notificationsEnabled;
+
+            // The app PIN is deliberately not exported or imported in plaintext.
+            saveAccounts(); saveTransactions(); saveBudgets(); saveSavings(); saveSavingsChallenge();
+            saveLoans(); saveBills(); saveNetWorthHistory(); saveRecurring(); saveCustomCategories(); saveTemplates(); saveCalendarEvents(); saveSubscriptions(); saveEmergencyFund(); saveBudgetRollover();
             saveTheme(); saveTransparency(); savePalette(); saveFontSize(); saveDensity(); saveNotifications();
             applyTheme(); renderAll();
-            showToast('Data restored!', 'success');
-        } catch (err) { alert('Error restoring: ' + err.message); }
+            showToast('Backup restored successfully. Your app PIN was preserved.', 'success');
+        } catch (err) {
+            console.error('Restore failed:', err);
+            alert('Error restoring backup: ' + err.message);
+        }
     };
+    reader.onerror = () => alert('Unable to read the selected backup file.');
     reader.readAsText(file);
 }
 
@@ -1441,6 +1786,8 @@ function generatePaletteButtons() {
 }
 
 // ---------- Event Listeners ----------
+// New finance tools
+
 document.getElementById('theme-toggle').addEventListener('click', () => {
     isDarkMode = !isDarkMode; saveTheme(); applyTheme();
     if (activeTab === 'charts') setTimeout(renderCharts, 50);
@@ -1449,6 +1796,18 @@ document.getElementById('theme-toggle').addEventListener('click', () => {
 
 document.querySelectorAll('.nav-item').forEach(item => { item.addEventListener('click', () => switchTab(item.dataset.tab, item.dataset.tab)); });
 document.querySelectorAll('.more-item').forEach(item => { item.addEventListener('click', () => switchTab(item.dataset.tabTarget, 'more')); });
+document.querySelectorAll('.feature-shortcut').forEach(item=>item.addEventListener('click',()=>switchTab(item.dataset.tabTarget,'more')));
+document.getElementById('open-finance-coach')?.addEventListener('click',openFinanceCoach);
+document.getElementById('calendar-add-event')?.addEventListener('click',addCalendarEvent);
+document.getElementById('calendar-month')?.addEventListener('change',renderCalendar);
+document.getElementById('save-emergency-settings')?.addEventListener('click',saveEmergencyFundFromForm);
+document.getElementById('subscription-add')?.addEventListener('click',addSubscription);
+document.getElementById('subscriptions-list')?.addEventListener('click',e=>{const toggle=e.target.closest('[data-sub-toggle]'), del=e.target.closest('[data-sub-delete]');if(toggle){const item=subscriptions.find(s=>s.id===toggle.dataset.subToggle);if(item){item.active=item.active===false;saveSubscriptions();renderSubscriptions();}}if(del){subscriptions=subscriptions.filter(s=>s.id!==del.dataset.subDelete);saveSubscriptions();renderSubscriptions();}});
+document.getElementById('budget-rollover-toggle')?.addEventListener('change',e=>{budgetRollover=e.target.checked;saveBudgetRollover();renderBudgets();});
+document.querySelectorAll('[data-budget-view]').forEach(btn=>btn.addEventListener('click',()=>{budgetView=btn.dataset.budgetView;document.querySelectorAll('[data-budget-view]').forEach(b=>b.classList.toggle('active',b===btn));renderBudgets();renderBudgetChart();}));
+document.getElementById('apply-smart-budgets')?.addEventListener('click',runSmartBudgetGenerator);
+document.getElementById('generate-ai-budget')?.addEventListener('click',generateAIBudget);
+
 document.getElementById('back-btn').addEventListener('click', () => switchTab('more', 'more'));
 document.getElementById('home-savings-open')?.addEventListener('click',()=>switchTab('savings','savings'));
 document.getElementById('savings-add-goal')?.addEventListener('click',()=>openFormModal('savings'));
@@ -1463,6 +1822,8 @@ document.getElementById('header-add-btn').addEventListener('click', () => {
     else if (activeTab === 'loans') openFormModal('loan');
     else if (activeTab === 'bills') openFormModal('bill');
     else if (activeTab === 'budget') openFormModal('budget');
+    else if (activeTab === 'calendar') addCalendarEvent();
+    else if (activeTab === 'subscriptions') addSubscription();
 });
 
 document.getElementById('fab-add-transaction').addEventListener('click', openTransactionModal);
@@ -1982,6 +2343,8 @@ function initialize() {
     if (document.getElementById('tab-charts').classList.contains('active')) renderCharts();
     if (document.getElementById('tab-budget').classList.contains('active')) renderBudgetChart();
     updateBillBadge();
+    renderHomeFinanceInsights();
+    checkUpcomingReminders();
 
     // ADD THIS LINE TO INITIALIZE CHAT
     setupChat();
