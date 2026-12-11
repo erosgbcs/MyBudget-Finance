@@ -2010,3 +2010,107 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 body[data-palette="forest"] { --accent: #16845B; --accent-hover: #106B49; --balance-bg: #123F32; --income-bg: rgba(22,132,91,.09); --networth-bg: rgba(22,132,91,.06); }
 body[data-palette="forest"].dark-theme { --accent: #42C995; --accent-hover: #5AD9A8; --balance-bg: #123F32; --income-bg: rgba(66,201,149,.12); --networth-bg: rgba(66,201,149,.09); }
+
+/* ================================================================
+   MYBUDGET UI/UX POLISH — cohesive component pass
+   Visual-only: preserves existing markup hooks and JavaScript behavior.
+   ================================================================ */
+:root {
+    color-scheme: light;
+    --ui-ease: cubic-bezier(.2,.75,.25,1);
+    --ui-outline: color-mix(in srgb, var(--accent) 42%, transparent);
+}
+body.dark-theme { color-scheme: dark; }
+
+/* Page rhythm and readable content width */
+.container { padding-bottom: var(--container-bottom-padding); }
+.tab-content { transform-origin: top center; }
+.tab-content.active { animation: mbPageIn .22s var(--ui-ease) both; }
+@keyframes mbPageIn { from { opacity: .72; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+.section-header { gap: 10px; }
+.section-header h2 { line-height: 1.35; }
+
+/* Transaction search and filters */
+.search-container { align-items: center; }
+.search-container input { min-height: 46px; padding-inline: 14px; }
+#open-filter-btn { min-height: 46px; width: 46px !important; border-radius: 13px; }
+.filters { padding: 4px; gap: 4px; border-radius: 13px; }
+.filter-btn { min-height: 36px; border-radius: 10px; font-weight: 650; }
+.filter-btn.active { color: var(--accent); background: var(--card-bg); box-shadow: 0 2px 8px rgba(15,35,25,.09); }
+.transaction-list { background: transparent; overflow: visible; }
+.transaction-list li {
+    gap: 12px; min-height: 66px; padding: 12px 13px;
+    margin: 0 0 8px; border: 1px solid color-mix(in srgb, var(--text-primary) 7%, transparent);
+    border-radius: 15px; background: var(--card-bg); box-shadow: none;
+}
+.transaction-list li.income { box-shadow: inset 3px 0 0 var(--income-color); }
+.transaction-list li.expense { box-shadow: inset 3px 0 0 var(--expense-color); }
+.transaction-desc { font-size: 14px; font-weight: 700; letter-spacing: -.2px; }
+.transaction-meta { font-size: 11px; line-height: 1.4; }
+.transaction-amount { font-size: 14px; font-weight: 800; margin-right: 0; }
+
+/* Forms: legible labels, larger touch targets, predictable focus */
+input, select, textarea { min-height: 46px; padding: 11px 13px; font-size: 14px; }
+textarea { min-height: 96px; resize: vertical; }
+.form-field-label { margin: 12px 0 7px; font-size: 11px; font-weight: 750; letter-spacing: .02em; }
+input::placeholder, textarea::placeholder { color: var(--text-tertiary); }
+.btn { min-height: 46px; padding: 12px 17px; font-size: 14px; transition: transform .18s var(--ui-ease), box-shadow .18s var(--ui-ease), background-color .18s ease; }
+.btn-small { min-height: 36px; font-size: 12px; }
+.btn:not(:disabled):active { transform: translateY(1px) scale(.985); }
+button:disabled { opacity: .52; cursor: not-allowed; }
+
+/* Modal sheets become a centered dialog on larger screens */
+.modal-overlay { padding: 14px; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+.modal { border: 1px solid color-mix(in srgb, var(--text-primary) 8%, transparent); }
+.modal-header h2 { font-size: 19px; }
+.modal-close { width: 38px; height: 38px; }
+@media (min-width: 640px) {
+    .modal-overlay { align-items: center; }
+    .modal { width: min(100%, 520px); max-height: min(84dvh, 760px); border-radius: 24px; padding: 24px; box-shadow: 0 24px 80px rgba(0,0,0,.22); }
+    .modal::before { display: none; }
+}
+
+/* Charts and data visualization */
+.chart-container { min-height: 220px; height: clamp(220px, 58vw, 290px); padding: 8px 2px 2px; }
+.chart-container canvas { max-width: 100%; }
+
+/* More menu and settings */
+.more-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.more-item { min-height: 100px; padding: 16px 12px; gap: 10px; font-size: 12px; font-weight: 700; }
+.more-item .icon, .more-item .ui-icon { width: 25px; height: 25px; color: var(--accent); }
+.setting-group { padding: 14px; margin-bottom: 14px; border: 1px solid color-mix(in srgb, var(--text-primary) 7%, transparent); border-radius: 17px; background: var(--card-bg); }
+.setting-group h3, .setting-group label { color: var(--text-secondary); font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+
+/* Empty states and status feedback */
+.empty-state { padding: 38px 18px; line-height: 1.55; font-size: 13px; }
+.badge { font-variant-numeric: tabular-nums; }
+
+/* Navigation: stronger selected state and safe-area breathing room */
+.bottom-nav { padding-bottom: calc(7px + var(--safe-bottom)); }
+.nav-item { transition: color .18s ease, background-color .18s ease, transform .18s var(--ui-ease); }
+.nav-item:active { transform: scale(.95); opacity: 1; }
+.nav-fab { flex: 0 0 50px; }
+
+/* Savings and progress components share the same visual language */
+.savings-goal-card, .savings-challenge-card, .challenge-day { transition: border-color .18s ease, box-shadow .18s ease, transform .18s var(--ui-ease); }
+.savings-goal-card:focus-within, .savings-challenge-card:focus-within { border-color: var(--ui-outline); }
+.progress-bar, .savings-progress-track { border-radius: 999px; }
+
+/* Accessible focus and motion behavior */
+:focus-visible { outline: 3px solid var(--ui-outline); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+    .more-item:hover, .feature-shortcut:hover, .savings-goal-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 24%, var(--separator)); }
+    .btn:hover:not(:disabled) { box-shadow: 0 5px 14px color-mix(in srgb, var(--accent) 20%, transparent); }
+}
+@media (max-width: 420px) {
+    .container { padding-left: 14px; padding-right: 14px; }
+    .section.glass { padding: 14px; }
+    .transaction-list li { padding: 11px 10px; }
+    .transaction-desc { font-size: 13px; }
+    .transaction-amount { font-size: 13px; }
+    .chart-container { height: 235px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .tab-content.active { animation: none; }
+    .more-item:hover, .feature-shortcut:hover, .savings-goal-card:hover { transform: none; }
+}
