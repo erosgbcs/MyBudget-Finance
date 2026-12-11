@@ -1856,3 +1856,157 @@ html, body, button, input, select, textarea { font-family: var(--font-ui); }
 .savings-trophy > .ui-icon, .savings-hero-icon > .ui-icon { width: 42px; height: 42px; }
 .savings-goal-icon > .ui-icon { width: 20px; height: 20px; }
 .achievement-chip .ui-icon { margin-right: 4px; }
+
+/* ================================================================
+   MYBUDGET FINTECH REFRESH — presentation-only overrides
+   Keeps existing IDs, forms, navigation hooks and app logic intact.
+   ================================================================ */
+:root {
+    --accent: #16845B;
+    --accent-hover: #106B49;
+    --income-color: #16845B;
+    --expense-color: #D9534F;
+    --balance-bg: #123F32;
+    --income-bg: rgba(22, 132, 91, .09);
+    --expense-bg: rgba(217, 83, 79, .08);
+    --networth-bg: rgba(22, 132, 91, .06);
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --radius-2xl: 26px;
+    --section-padding: 16px;
+    --gap: 14px;
+}
+body.dark-theme {
+    --accent: #42C995;
+    --accent-hover: #5AD9A8;
+    --income-color: #42C995;
+    --expense-color: #FF7772;
+    --balance-bg: #123F32;
+    --income-bg: rgba(66, 201, 149, .12);
+    --expense-bg: rgba(255, 119, 114, .11);
+    --networth-bg: rgba(66, 201, 149, .09);
+}
+html { scroll-behavior: smooth; }
+body { background: var(--bg-grouped); letter-spacing: -.01em; }
+.container { max-width: 760px; margin-inline: auto; }
+header {
+    padding-top: calc(var(--safe-top) + 12px);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+    background: color-mix(in srgb, var(--bg-grouped) 92%, transparent);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom-color: var(--separator);
+}
+h1 { font-size: 26px; line-height: 1.25; font-weight: 800; letter-spacing: -.8px; }
+.header-icon-btn, .theme-toggle { width: 40px; height: 40px; }
+.header-icon-btn .icon { width: 22px; height: 22px; }
+.theme-toggle { background: var(--card-bg); border: 1px solid var(--separator); }
+
+/* Balance is the visual anchor; income and expense remain immediately visible. */
+.summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+}
+.summary .card { text-align: left; min-height: 92px; padding: 15px 16px; border-radius: 18px; }
+.summary .card.balance {
+    grid-column: 1 / -1;
+    min-height: 146px;
+    padding: 21px 20px;
+    color: #fff;
+    background: radial-gradient(circle at 92% 8%, rgba(91, 210, 160, .22), transparent 34%), linear-gradient(135deg, #123F32 0%, #176B4D 100%);
+    box-shadow: 0 12px 28px rgba(18, 63, 50, .16);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.summary .card.balance p { color: rgba(255,255,255,.76); font-size: 12px; letter-spacing: .04em; }
+.summary .card.balance h2 { color: #fff; font-size: clamp(27px, 7vw, 35px); line-height: 1.15; letter-spacing: -1px; margin-top: 5px; }
+.summary .card.income, .summary .card.expense { border: 1px solid color-mix(in srgb, var(--text-primary) 6%, transparent); background: var(--card-bg); box-shadow: 0 4px 16px rgba(20,55,38,.035); }
+.summary .card.income { border-left: 3px solid var(--income-color); }
+.summary .card.expense { border-left: 3px solid var(--expense-color); }
+.summary .card p { font-size: 11px; letter-spacing: .035em; }
+.summary .card h3 { font-size: clamp(15px, 4vw, 19px); margin-top: 7px; }
+
+.card.glass, .section.glass, .net-worth-card, .savings-challenge-card {
+    border: 1px solid color-mix(in srgb, var(--text-primary) 7%, transparent);
+    border-radius: 19px;
+    box-shadow: 0 5px 20px rgba(20,55,38,.035);
+}
+body.dark-theme .card.glass, body.dark-theme .section.glass,
+body.dark-theme .net-worth-card, body.dark-theme .savings-challenge-card {
+    box-shadow: 0 5px 20px rgba(0,0,0,.16);
+}
+.section.glass { padding: 16px; margin-bottom: 14px; }
+.section-header { align-items: center; margin-bottom: 12px; }
+.section h2, .section-header h2 { color: var(--text-primary); font-size: 15px; font-weight: 750; letter-spacing: -.25px; text-transform: none; }
+.section-header .btn-small { min-height: 34px; padding-inline: 12px; font-size: 12px; }
+
+/* Financial health and savings remain prominent without competing with balance. */
+#health-score-ring { width: 58px; height: 58px; }
+#health-score-ring .score-inner { width: 47px; height: 47px; font-size: 16px; }
+#finance-insights-section { background: var(--card-bg); }
+.feature-shortcuts { gap: 9px; padding: 0; background: transparent; border: 0; box-shadow: none; }
+.feature-shortcut {
+    min-height: 112px; padding: 14px; gap: 7px;
+    border: 1px solid color-mix(in srgb, var(--text-primary) 7%, transparent);
+    border-radius: 17px; background: var(--card-bg);
+    box-shadow: 0 4px 14px rgba(20,55,38,.03);
+}
+.feature-shortcut > span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--income-bg); color: var(--accent); }
+.feature-shortcut b { font-size: 12px; font-weight: 750; }
+.feature-shortcut small { font-size: 10px; line-height: 1.35; }
+
+/* Transactions and form controls: clear hierarchy and comfortable touch targets. */
+.transaction-list li { border-radius: 14px; margin-bottom: 7px; }
+input, select, textarea { border-radius: 13px; border-color: color-mix(in srgb, var(--text-primary) 13%, transparent); }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent); }
+.btn { border-radius: 14px; font-weight: 700; }
+button { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    outline-offset: 2px;
+}
+
+/* Compact, floating navigation with a distinct quick-add action. */
+.bottom-nav {
+    left: 12px; right: 12px; bottom: calc(9px + var(--safe-bottom));
+    width: auto; max-width: 736px; margin-inline: auto;
+    min-height: 68px; padding: 7px 10px;
+    border: 1px solid color-mix(in srgb, var(--text-primary) 9%, transparent);
+    border-radius: 23px; background: color-mix(in srgb, var(--card-bg) 92%, transparent);
+    box-shadow: 0 10px 35px rgba(0,0,0,.12);
+}
+.container { --container-bottom-padding: calc(88px + var(--safe-bottom) + 24px); }
+.nav-item { min-width: 58px; min-height: 50px; gap: 4px; padding: 5px 9px; font-size: 10px; font-weight: 650; border-radius: 14px; }
+.nav-item .nav-icon { width: 21px; height: 21px; }
+.nav-item.active { color: var(--accent); background: var(--income-bg); }
+.nav-fab { width: 50px; height: 50px; margin-inline: 5px; background: linear-gradient(145deg,#11764F,#24A879); box-shadow: 0 7px 17px rgba(17,118,79,.28); }
+.nav-fab .icon { width: 23px; height: 23px; }
+
+.more-grid { gap: 10px; }
+.more-item { border: 1px solid color-mix(in srgb, var(--text-primary) 7%, transparent); border-radius: 17px; background: var(--card-bg); box-shadow: 0 3px 12px rgba(20,55,38,.025); }
+.net-worth-card { background: var(--card-bg); text-align: left; padding: 18px; }
+.net-worth-card p { color: var(--text-secondary); font-size: 12px; font-weight: 650; }
+.net-worth-card h2 { font-size: 25px; margin: 6px 0; }
+
+@media (min-width: 700px) {
+    .container { padding-left: 28px; padding-right: 28px; }
+    .summary .card.balance { min-height: 160px; }
+    .bottom-nav { bottom: 16px; }
+}
+@media (max-width: 380px) {
+    .summary { gap: 8px; }
+    .summary .card { padding: 13px 12px; }
+    .summary .card.balance { min-height: 132px; }
+    .nav-item { min-width: 49px; padding-inline: 5px; }
+    .bottom-nav { left: 8px; right: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+body[data-palette="forest"] { --accent: #16845B; --accent-hover: #106B49; --balance-bg: #123F32; --income-bg: rgba(22,132,91,.09); --networth-bg: rgba(22,132,91,.06); }
+body[data-palette="forest"].dark-theme { --accent: #42C995; --accent-hover: #5AD9A8; --balance-bg: #123F32; --income-bg: rgba(66,201,149,.12); --networth-bg: rgba(66,201,149,.09); }
