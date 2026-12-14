@@ -1026,12 +1026,74 @@ function renderBills() {
     });
 }
 
+// ---------- Home summary cards ----------
+let hideAmounts = false;
+try { hideAmounts = localStorage.getItem('mb_hide_amounts') === 'true'; } catch (e) { /* storage unavailable */ }
+const MASKED_AMOUNT = '₱ ••••••';
+
+function renderSummaryCards(totalBal, income, expense) {
+    const signed = (v) => (v < 0 ? '-' : '') + formatCurrency(v);
+    const net = income - expense;
+    const monthName = new Date().toLocaleString('en-PH', { month: 'long' });
+
+    document.getElementById('balance').textContent = hideAmounts ? MASKED_AMOUNT : signed(totalBal);
+    document.getElementById('total-income').textContent = hideAmounts ? MASKED_AMOUNT : formatCurrency(income);
+    document.getElementById('total-expense').textContent = hideAmounts ? MASKED_AMOUNT : formatCurrency(expense);
+
+    // Net this month chip (sits on the dark card, so it uses its own light-on-dark states)
+    const chip = document.getElementById('net-chip');
+    const arrow = net > 0 ? '▲ ' : net < 0 ? '▼ ' : '';
+    document.getElementById('net-chip-label').textContent = `Net in ${monthName}`;
+
+    const mk = getMonthKey();
+    const countIn = transactions.filter(t => t.type === 'income' && getMonthKeyFromTransaction(t) === mk).length;
+    const countOut = transactions.filter(t => t.type === 'expense' && getMonthKeyFromTransaction(t) === mk).length;
+    const monthShort = new Date().toLocaleString('en-PH', { month: 'short' });
+    const plural = (n) => `${n} ${n === 1 ? 'entry' : 'entries'} · ${monthShort}`;
+    document.getElementById('income-count').textContent = plural(countIn);
+    document.getElementById('expense-count').textContent = plural(countOut);
+    document.getElementById('net-chip-value').textContent = hideAmounts ? MASKED_AMOUNT : `${arrow}${net > 0 ? '+' : net < 0 ? '-' : ''}${formatCurrency(net)}`;
+    chip.classList.toggle('is-up', net > 0);
+    chip.classList.toggle('is-down', net < 0);
+
+    // Expense vs income progress
+    const pct = income > 0 ? Math.min(100, Math.round((expense / income) * 100)) : (expense > 0 ? 100 : 0);
+    const fill = document.getElementById('expense-bar-fill');
+    const bar = document.getElementById('expense-bar');
+    fill.style.width = pct + '%';
+    bar.classList.toggle('is-over', income > 0 ? expense > income : expense > 0);
+    bar.setAttribute('aria-label', `Spent ${pct}% of income`);
+    const sub = document.getElementById('expense-sub');
+    if (income <= 0) sub.textContent = expense > 0 ? 'No income recorded yet' : 'Nothing spent yet';
+    else if (expense > income) sub.textContent = hideAmounts ? 'Spending is over income' : `Over income by ${formatCurrency(expense - income)}`;
+    else sub.textContent = `${pct}% of income spent`;
+
+    const btn = document.getElementById('balance-visibility-btn');
+    if (btn) {
+        btn.setAttribute('aria-pressed', String(hideAmounts));
+        btn.setAttribute('aria-label', hideAmounts ? 'Show amounts' : 'Hide amounts');
+        btn.classList.toggle('is-hidden', hideAmounts);
+    }
+}
+
+function setSummaryFilter(filter) {
+    switchTab('transactions');
+    const btn = document.querySelector(`.filter-btn[data-filter="${filter}"]`);
+    if (btn) btn.click();
+}
+
+document.getElementById('balance-visibility-btn')?.addEventListener('click', () => {
+    hideAmounts = !hideAmounts;
+    try { localStorage.setItem('mb_hide_amounts', String(hideAmounts)); } catch (e) { /* ignore */ }
+    renderSummary();
+});
+document.getElementById('summary-income-card')?.addEventListener('click', () => setSummaryFilter('income'));
+document.getElementById('summary-expense-card')?.addEventListener('click', () => setSummaryFilter('expense'));
+
 function renderSummary() {
     const totalBal = accounts.reduce((sum, acc) => sum + acc.balance + getSavingsTotalForAccount(acc.id), 0);
     const { income, expense } = getMonthlyIncomeExpense();
-    document.getElementById('balance').innerHTML = formatCurrencyWithColor(totalBal);
-    document.getElementById('total-income').innerHTML = formatCurrencyWithColor(income);
-    document.getElementById('total-expense').innerHTML = formatCurrencyWithColor(-expense);
+    renderSummaryCards(totalBal, income, expense);
     const nw = getNetWorth();
     document.getElementById('net-worth').innerHTML = formatCurrencyWithColor(nw);
     const lent = loans.filter(l => l.type === 'lent').reduce((s, l) => s + Math.max(0, l.amount - (l.paid || 0)), 0);

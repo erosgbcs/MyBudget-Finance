@@ -2114,3 +2114,102 @@ button:disabled { opacity: .52; cursor: not-allowed; }
     .tab-content.active { animation: none; }
     .more-item:hover, .feature-shortcut:hover, .savings-goal-card:hover { transform: none; }
 }
+
+/* ================= HOME SUMMARY (redesign) =================
+   Balance card: high-contrast white amount, hide/show toggle, monthly net chip.
+   Income / Expense: tappable cards with icon, month label and entry count.
+   Spend meter: one glanceable "% of income spent" bar. */
+.summary { gap: 12px; }
+.summary .card.balance {
+    min-height: 0;
+    padding: 18px 20px 18px;
+    gap: 0;
+    justify-content: flex-start;
+}
+.balance-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.summary .card.balance .balance-top p { margin: 0; }
+.balance-eye {
+    width: 40px; height: 40px; margin: -8px -10px -8px 0;
+    display: grid; place-items: center; flex-shrink: 0;
+    border: 0; border-radius: 50%; background: transparent; color: rgba(255,255,255,.82);
+    cursor: pointer; transition: background .15s ease, transform .1s ease;
+}
+.balance-eye .ui-icon { width: 20px; height: 20px; }
+.balance-eye .eye-closed, .balance-eye.is-hidden .eye-open { display: none; }
+.balance-eye.is-hidden .eye-closed { display: inline-block; }
+.balance-eye:hover { background: rgba(255,255,255,.12); }
+.balance-eye:active { transform: scale(.92); background: rgba(255,255,255,.18); }
+.balance-eye:focus-visible, .summary button.card:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.summary button.card:focus-visible { outline-color: var(--accent); }
+
+.summary .card.balance .balance-amount {
+    color: #fff;
+    font-size: clamp(30px, 9vw, 40px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1.2px;
+    margin: 10px 0 14px;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    text-shadow: 0 1px 2px rgba(0,0,0,.18);
+}
+.balance-foot { display: flex; flex-wrap: wrap; gap: 8px; }
+.net-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 11px; border-radius: 999px;
+    background: rgba(255,255,255,.14); color: rgba(255,255,255,.88);
+    font-size: 12px; font-weight: 600; line-height: 1.2;
+}
+.net-chip b { font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+.net-chip.is-up { background: rgba(120, 235, 175, .20); }
+.net-chip.is-up b { color: #B6F5D2; }
+.net-chip.is-down { background: rgba(255, 140, 130, .22); }
+.net-chip.is-down b { color: #FFD0CB; }
+
+/* Income / Expense cards */
+.summary button.card {
+    appearance: none; -webkit-appearance: none;
+    font: inherit; color: var(--text-primary); text-align: left; cursor: pointer;
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
+    column-gap: 11px; row-gap: 8px;
+    min-height: 0; padding: 14px 13px;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .12s ease, box-shadow .15s ease;
+}
+.summary button.card:active { transform: scale(.975); }
+.stat-icon {
+    width: 36px; height: 36px; border-radius: 12px;
+    display: grid; place-items: center; flex-shrink: 0;
+}
+.stat-icon .ui-icon { width: 19px; height: 19px; stroke-width: 2.3; }
+.card.income .stat-icon { color: var(--income-color); background: color-mix(in srgb, var(--income-color) 15%, transparent); }
+.card.expense .stat-icon { color: var(--expense-color); background: color-mix(in srgb, var(--expense-color) 15%, transparent); }
+.stat-body { min-width: 0; }
+.summary .card .stat-body p { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .03em; display: flex; flex-wrap: wrap; gap: 0 4px; align-items: baseline; }
+.stat-period { font-size: 10px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--text-tertiary, var(--text-secondary)); }
+.summary .card .stat-body h3 {
+    margin: 3px 0 0; color: var(--text-primary);
+    font-size: clamp(16px, 4.6vw, 19px); font-weight: 750; letter-spacing: -.4px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.card.income .stat-body h3 { color: var(--income-color); }
+.card.expense .stat-body h3 { color: var(--expense-color); }
+.stat-sub { grid-column: 1 / -1; font-size: 11px; color: var(--text-secondary); font-weight: 500; }
+
+/* Spend meter */
+.spend-meter { grid-column: 1 / -1; display: grid; gap: 7px; padding: 2px 4px 0; }
+.spend-meter-text { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+.stat-bar { display: block; height: 8px; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--text-primary) 10%, transparent); }
+.stat-bar > span { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--income-color); transition: width .5s cubic-bezier(.2,.8,.2,1), background .2s ease; }
+.stat-bar.is-over > span { background: var(--expense-color); }
+
+/* Old coloured left edge clipped on rounded corners; the icon now carries the colour. */
+.summary .card.income, .summary .card.expense { border-left: 1px solid color-mix(in srgb, var(--text-primary) 6%, transparent); }
+
+@media (max-width: 320px) {
+    .summary button.card { grid-template-columns: minmax(0, 1fr); }
+    .stat-icon { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .stat-bar > span { transition: none; }
+}
