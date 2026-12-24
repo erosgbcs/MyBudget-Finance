@@ -2213,3 +2213,17 @@ button:disabled { opacity: .52; cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) {
     .stat-bar > span { transition: none; }
 }
+
+/* ================= LOAN ACTIONS & HISTORY ================= */
+.loan-item { flex-wrap: wrap; }
+.loan-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex-basis: 100%; grid-column: 1 / -1; }
+.loan-actions input, .loan-actions .btn { width: 100%; min-width: 0; min-height: 42px; margin: 0; padding: 8px 10px; font-size: 14px; }
+.loan-actions .loan-add-btn { background: var(--fill-3); color: var(--text-primary); box-shadow: none; }
+.loan-actions .btn:disabled { opacity: 0.45; }
+.loan-history { flex-basis: 100%; grid-column: 1 / -1; font-size: 13px; }
+.loan-history summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+.loan-history ul { list-style: none; margin: 0; padding: 0; }
+.loan-history li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--fill-3); }
+.loan-history li span { display: block; color: var(--text-secondary); font-size: 12px; }
+.loan-history li button { border: 0; background: none; color: var(--text-secondary); padding: 8px; cursor: pointer; }
+.loan-item > .delete-btn { grid-row: auto; }

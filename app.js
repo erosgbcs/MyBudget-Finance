@@ -378,27 +378,87 @@ function deleteAccount(id) { if (accounts.length <= 1) return alert('Cannot dele
 function addSavingsGoal(name, target, current, accountId, targetDate = '') { const today=getDayKeyFromDate(new Date()); savings.push({ id:'sav'+Date.now(), name, target, current, accountId, targetDate, createdAt:new Date().toISOString(), initialAmount:current||0, savingDates:current>0?[today]:[] }); saveSavings(); renderAll(); showToast('Savings goal added','success'); }
 function updateSavings(id,newCurrent){const goal=savings.find(s=>s.id===id);if(goal){const next=Math.max(0,Number(newCurrent)||0);if(next>(Number(goal.current)||0)){goal.savingDates=[...new Set([...(goal.savingDates||[]),getDayKeyFromDate(new Date())])];}goal.current=next;saveSavings();renderAll();}}
 function deleteSavingsGoal(id) { savings = savings.filter(s => s.id !== id); saveSavings(); renderAll(); }
-function addLoan(name, amount, type, accountId) { loans.push({ id: 'loan' + Date.now(), name, amount, type, accountId, paid: 0 }); saveLoans(); renderAll(); showToast('Loan added', 'success'); }
+function addLoan(name, amount, type, accountId) { loans.push({ id: 'loan' + Date.now(), name, amount, type, accountId, paid: 0, history: [{ id: 'h' + Date.now(), type: 'start', amount, date: getDayKeyFromDate(new Date()) }] }); saveLoans(); renderAll(); showToast('Loan added', 'success'); }
 function deleteLoan(id) { loans = loans.filter(l => l.id !== id); saveLoans(); renderAll(); }
-function updateLoanPaid(id, newPaid) {
+const openLoanHistory = new Set();
+const roundMoney = n => Math.round(n * 100) / 100;
+
+// Balance effect of a payment: paying what I owe takes money out, being paid puts money in.
+function applyLoanPayment(loan, change) {
+    const account = accounts.find(a => a.id === loan.accountId);
+    if (!account) { showToast('Select a wallet for this loan first.', 'warning'); return false; }
+    account.balance = roundMoney(account.balance + (loan.type === 'borrowed' ? -change : change));
+    loan.paid = roundMoney((loan.paid || 0) + change);
+    saveAccounts();
+    return true;
+}
+
+function recordLoanEntry(id, type) {
     const loan = loans.find(l => l.id === id);
     if (!loan) return;
-    const val = parseFloat(newPaid);
-    if (isNaN(val)) return;
-    const updatedPaid = Math.max(0, Math.min(loan.amount, val));
-    const paymentChange = updatedPaid - (loan.paid || 0);
-    const account = accounts.find(a => a.id === loan.accountId);
-    if (paymentChange !== 0 && !account) {
-        showToast('Select a wallet for this loan first.', 'warning');
-        renderLoans();
-        return;
+    const amount = roundMoney(parseFloat(document.getElementById(`loan-amt-${id}`).value));
+    const date = document.getElementById(`loan-date-${id}`).value || getDayKeyFromDate(new Date());
+    if (!(amount > 0)) return showToast('Enter an amount first.', 'warning');
+    if (type === 'payment') {
+        const remaining = roundMoney(loan.amount - (loan.paid || 0));
+        if (amount > remaining) return showToast(`Only ${formatCurrency(Math.max(0, remaining))} is remaining.`, 'warning');
+        if (!applyLoanPayment(loan, amount)) return;
+    } else {
+        loan.amount = roundMoney(loan.amount + amount);
     }
-    if (account) account.balance += loan.type === 'borrowed' ? -paymentChange : paymentChange;
-    loan.paid = updatedPaid;
+    loan.history = [...(loan.history || []), { id: 'h' + Date.now(), type, amount, date }];
+    openLoanHistory.add(id);
     saveLoans();
-    saveAccounts();
+    renderAll();
+    showToast(type === 'payment' ? 'Payment recorded' : 'Loan amount increased', 'success');
+}
+
+function removeLoanEntry(id, entryId) {
+    const loan = loans.find(l => l.id === id);
+    const entry = loan?.history?.find(h => h.id === entryId);
+    if (!entry || !confirm('Remove this history entry? Totals will be adjusted.')) return;
+    if (entry.type === 'payment') {
+        if (!applyLoanPayment(loan, -entry.amount)) return;
+    } else {
+        const next = roundMoney(loan.amount - entry.amount);
+        if (next < (loan.paid || 0)) return showToast('Remove some payments first. Paid would exceed the loan.', 'warning');
+        loan.amount = next;
+    }
+    loan.history = loan.history.filter(h => h.id !== entryId);
+    saveLoans();
     renderAll();
 }
+
+function toggleLoanHistory(id, isOpen) {
+    if (isOpen) openLoanHistory.add(id); else openLoanHistory.delete(id);
+}
+
+function renderLoanHistory(loan) {
+    const history = loan.history || [];
+    const labels = { start: 'Loan created', increase: 'Added to loan', payment: loan.type === 'borrowed' ? 'I paid' : 'They paid me' };
+    const niceDate = d => new Date(d + 'T00:00:00').toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
+    let balance = 0;
+    // Payments saved before history existed have no date
+    const undated = roundMoney((loan.paid || 0) - history.filter(h => h.type === 'payment').reduce((s, h) => s + h.amount, 0));
+    const original = roundMoney(loan.amount - history.filter(h => h.type !== 'payment').reduce((s, h) => s + h.amount, 0));
+    balance = roundMoney(original - Math.max(0, undated));
+    const older = [];
+    if (undated > 0) older.push(`<li><div><strong>${labels.payment} ${formatCurrency(undated)}</strong><span>Earlier payments, date not recorded</span></div></li>`);
+    // Oldest date first so the running balance is correct, then show newest on top
+    const order = { start: 0, increase: 1, payment: 2 };
+    const rows = [...history].sort((a, b) => a.date.localeCompare(b.date) || order[a.type] - order[b.type]).map(h => {
+        balance = roundMoney(balance + (h.type === 'payment' ? -h.amount : h.amount));
+        const status = h.type !== 'payment' ? '' : (balance <= 0 ? ' · Fully paid' : ' · Partial');
+        const remove = h.type === 'start' ? '' : `<button type="button" onclick="removeLoanEntry('${loan.id}','${h.id}')" aria-label="Remove entry">✕</button>`;
+        return `<li><div><strong class="${h.type === 'payment' ? 'positive' : ''}">${labels[h.type]} ${formatCurrency(h.amount)}</strong><span>${niceDate(h.date)}${status} · Balance ${formatCurrency(Math.max(0, balance))}</span></div>${remove}</li>`;
+    }).reverse();
+    const all = [...rows, ...older];
+    return `<details class="loan-history" ${openLoanHistory.has(loan.id) ? 'open' : ''} ontoggle="toggleLoanHistory('${loan.id}', this.open)">
+        <summary>History (${all.length})</summary>
+        <ul>${all.join('') || '<li><span>No payments yet.</span></li>'}</ul>
+    </details>`;
+}
+
 function updateLoanAccount(id, accountId) {
     const loan = loans.find(l => l.id === id);
     if (!loan || !accountId || loan.accountId === accountId) return;
@@ -991,7 +1051,13 @@ function renderLoans() {
                 <div class="progress-bar"><div class="progress-fill" style="width: ${pct}%; ${isComplete ? 'background: var(--income-color);' : ''}"></div></div>
                 <div class="transaction-meta">Remaining: ${formatCurrency(remaining)}${account ? ' · Wallet: ' + account.name : ''}</div>
             </div>
-            <input type="number" class="savings-update" value="${paid}" step="0.01" min="0" max="${loan.amount}" onchange="updateLoanPaid('${loan.id}', parseFloat(this.value))">
+            <div class="loan-actions">
+                <input type="number" id="loan-amt-${loan.id}" placeholder="Amount (₱)" step="0.01" min="0" inputmode="decimal" aria-label="Amount">
+                <input type="date" id="loan-date-${loan.id}" value="${getDayKeyFromDate(new Date())}" aria-label="Date">
+                <button type="button" class="btn" onclick="recordLoanEntry('${loan.id}','payment')" ${isComplete ? 'disabled' : ''}>${loan.type === 'borrowed' ? 'I paid' : 'They paid'}</button>
+                <button type="button" class="btn loan-add-btn" onclick="recordLoanEntry('${loan.id}','increase')">Add to loan</button>
+            </div>
+            ${renderLoanHistory(loan)}
             <select class="loan-account-select" aria-label="Wallet for ${loan.name}" onchange="updateLoanAccount('${loan.id}', this.value)">
                 <option value="">Select wallet</option>
                 ${accountOptions}
