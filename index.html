@@ -46,10 +46,6 @@
                 <button id="header-add-btn" class="header-icon-btn" style="display: none;" aria-label="Add item">
                     <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 </button>
-                <!-- AI Chat Button -->
-                <button id="chat-toggle-btn" class="header-icon-btn" aria-label="AI Assistant" style="margin-right: 8px;">
-                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                </button>
                 <!-- Theme Toggle -->
                 <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
                     <!-- Sun and Moon SVGs will be inserted by JS -->
@@ -522,11 +518,16 @@
             </div>
         </div>
 
+        <!-- AI CHAT BUBBLE -->
+        <button type="button" id="chat-toggle-btn" class="chat-bubble" aria-label="AI Assistant">
+            <img src="chat-logo.png" alt="">
+        </button>
+
         <!-- AI CHAT MODAL -->
         <div id="chat-modal" class="modal-overlay">
             <div class="modal glass" style="height: 80dvh; display: flex; flex-direction: column;">
                 <div class="modal-header">
-                    <h2><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/></svg> AI Assistant</h2>
+                    <h2><img src="chat-logo.png" alt="" class="chat-title-logo"> AI Assistant</h2>
                     <button class="modal-close" id="close-chat-modal">
                         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                     </button>

@@ -95,6 +95,7 @@
   async function askBudgetQuestion(question, contextData) {
     const prompt = `You are a helpful, premium financial assistant. Answer the user's question based ONLY on the following financial data. Do not invent numbers.
   Note: The "forecast" object contains mathematically calculated predictions for the rest of the month (projectedLowBalance, safeToSpendPerDay).
+  "monthlyHistory" lists income and expense per month; use it to compare months (e.g. highest income). If only one month is listed, say it is the only month recorded so far.
 
   FORMATTING RULES:
   1. ALWAYS use the Philippine Peso symbol (₱) for all currency amounts (e.g., ₱1,500.00). Never use $ or USD.

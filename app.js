@@ -2262,6 +2262,8 @@ function generateFinancialContext() {
     return {
         totalBalance: totalBal,
         netWorth: getNetWorth(),
+        currentMonth: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+        monthlyHistory: getMonthlyHistory(),
         monthlyIncome: income,
         monthlyExpense: expense,
         spendingByCategory: spending,
@@ -2269,6 +2271,19 @@ function generateFinancialContext() {
         // ADD THE PREDICTIONS HERE
         forecast: calculateCashFlowForecast() 
     };
+}
+
+// Income and expense totals for every month that has transactions
+function getMonthlyHistory() {
+    const months = {};
+    transactions.forEach(t => {
+        const key = getMonthKeyFromTransaction(t);
+        if (!key || (t.type !== 'income' && t.type !== 'expense')) return;
+        const name = new Date(t.date).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        months[key] = months[key] || { month: name, income: 0, expense: 0 };
+        months[key][t.type] = Math.round((months[key][t.type] + Math.abs(t.amount)) * 100) / 100;
+    });
+    return Object.keys(months).sort().map(k => months[k]);
 }
 
 function setupChat() {
@@ -2288,7 +2303,7 @@ function setupChat() {
         chatMessages.scrollTop = chatMessages.scrollHeight;
 
         const loadingId = 'loading-' + Date.now();
-        chatMessages.innerHTML += `<div id="${loadingId}" style="color: var(--text-secondary); font-size: 13px; align-self: flex-start; padding: 4px;">Thinking...</div>`;
+        chatMessages.innerHTML += `<div id="${loadingId}" class="chat-typing" aria-label="Thinking"><span></span><span></span><span></span></div>`;
         chatMessages.scrollTop = chatMessages.scrollHeight;
 
         try {

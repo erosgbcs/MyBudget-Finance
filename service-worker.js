@@ -1,12 +1,14 @@
 // Bump this version number every time you make changes to your files!
 // e.g., change v86 to v87
-const CACHE_NAME = 'mybudget-v81';
+const CACHE_NAME = 'mybudget-v82';
 
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './style.css',
   './app.js',
+  './ai-service.js',
+  './chat-logo.png',
   './manifest.json',
   'https://cdn.jsdelivr.net/npm/chart.js',
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap'
