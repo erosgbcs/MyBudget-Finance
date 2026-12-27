@@ -2344,3 +2344,14 @@ body { --tint:22,190,210; }
 .nav-fab, .nav-fab:hover, .btn:not([class*="danger"]):not([class*="secondary"]):not([class*="outline"]):not([style*="background"]) {
   background:linear-gradient(135deg,#16E0EE,#7CF0E0);
 }
+
+/* ===== Savings in brand colors, clearer Home ===== */
+.savings-spotlight, .savings-hero {
+  background:linear-gradient(135deg,#07182B 0%,#0B4764 55%,#008CA3 100%); box-shadow:0 14px 30px -14px rgba(7,24,43,.5);
+}
+.savings-progress-value, .savings-mini-progress span { background:linear-gradient(90deg,#00B8CC,#16E0EE); }
+.challenge-count { color:var(--accent); background:var(--income-bg); }
+.challenge-day.is-saved i, .legend-dot.saved { background:#16E0EE; color:#07182B; }
+#tab-home > * { margin-bottom:16px; }
+#tab-home .feature-shortcut { min-height:72px; }
+#tab-home .section h2 { font-size:17px; }
