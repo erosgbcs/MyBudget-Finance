@@ -2355,3 +2355,24 @@ body { --tint:22,190,210; }
 #tab-home > * { margin-bottom:16px; }
 #tab-home .feature-shortcut { min-height:72px; }
 #tab-home .section h2 { font-size:17px; }
+
+/* ===== Balance card: layered waves ===== */
+.summary .card.balance {
+  padding:22px 22px 44px; isolation:isolate;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 70' preserveAspectRatio='none'%3E%3Cpath d='M0 30C60 2 130 52 210 34S300 0 340 14V70H0Z' fill='%23fff' opacity='.22'/%3E%3Cpath d='M0 46C80 18 140 66 225 48S305 26 340 36V70H0Z' fill='%23fff' opacity='.3'/%3E%3Cpath d='M0 60C70 44 150 72 230 60S310 46 340 54V70H0Z' fill='%23fff' opacity='.45'/%3E%3C/svg%3E") bottom center / 100% 70px no-repeat,
+    radial-gradient(circle at 92% 0%, rgba(255,255,255,.55), transparent 46%),
+    linear-gradient(135deg,#10D5E6 0%,#3FE3EE 50%,#8BF3F0 100%);
+}
+body.dark-theme .summary .card.balance {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 70' preserveAspectRatio='none'%3E%3Cpath d='M0 30C60 2 130 52 210 34S300 0 340 14V70H0Z' fill='%2316E0EE' opacity='.12'/%3E%3Cpath d='M0 46C80 18 140 66 225 48S305 26 340 36V70H0Z' fill='%2316E0EE' opacity='.16'/%3E%3Cpath d='M0 60C70 44 150 72 230 60S310 46 340 54V70H0Z' fill='%2316E0EE' opacity='.24'/%3E%3C/svg%3E") bottom center / 100% 70px no-repeat,
+    radial-gradient(circle at 92% 0%, rgba(22,224,238,.28), transparent 48%),
+    linear-gradient(135deg,#07182B 0%,#0B3A55 65%,#056D80 100%);
+  color:#fff; box-shadow:0 16px 32px -14px rgba(0,0,0,.6);
+}
+body.dark-theme .summary .card.balance .balance-top p,
+body.dark-theme .summary .card.balance .balance-amount,
+body.dark-theme .summary .card.balance .balance-eye { color:#fff; }
+body.dark-theme .summary .card.balance .balance-eye:focus-visible { outline-color:#fff; }
+body.dark-theme .summary .card.balance .net-chip { background:rgba(3,12,24,.72); }
