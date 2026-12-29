@@ -2376,3 +2376,10 @@ body.dark-theme .summary .card.balance .balance-amount,
 body.dark-theme .summary .card.balance .balance-eye { color:#fff; }
 body.dark-theme .summary .card.balance .balance-eye:focus-visible { outline-color:#fff; }
 body.dark-theme .summary .card.balance .net-chip { background:rgba(3,12,24,.72); }
+
+/* ===== UI/UX: smaller assistant button, bar levels, warning action ===== */
+.chat-bubble { width:52px; height:52px; padding:4px; transition:opacity .2s ease; }
+.chat-bubble.is-scrolling { opacity:0 !important; pointer-events:none; }
+#expense-bar.is-warn #expense-bar-fill { background:#E69500; }
+#expense-bar.is-high #expense-bar-fill, #expense-bar.is-over #expense-bar-fill { background:#D9443F; }
+.anomaly-view { margin-top:8px; padding:6px 14px; border:1px solid var(--warning-color); border-radius:999px; background:transparent; color:var(--text-primary); font:inherit; font-weight:700; cursor:pointer; }

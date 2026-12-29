@@ -1128,6 +1128,8 @@ function renderSummaryCards(totalBal, income, expense) {
     const bar = document.getElementById('expense-bar');
     fill.style.width = pct + '%';
     bar.classList.toggle('is-over', income > 0 ? expense > income : expense > 0);
+    bar.classList.toggle('is-warn', pct > 70 && pct <= 90);
+    bar.classList.toggle('is-high', pct > 90);
     bar.setAttribute('aria-label', `Spent ${pct}% of income`);
     const sub = document.getElementById('expense-sub');
     if (income <= 0) sub.textContent = expense > 0 ? 'No income recorded yet' : 'Nothing spent yet';
@@ -2574,7 +2576,19 @@ function initialize() {
             });
 
             const pctHigher = Math.round(((recentExpense - avgWeekly) / avgWeekly) * 100);
-            document.getElementById('anomaly-text').innerHTML = `You spent <strong>${formatCurrency(recentExpense)}</strong> this week, which is <strong>${pctHigher}%</strong> higher than your average. Top category: <strong>${topCat}</strong>.`;
+            const text = document.getElementById('anomaly-text');
+            text.innerHTML = `<strong>${formatCurrency(recentExpense)}</strong> this week, <strong>${pctHigher}%</strong> above average.`;
+            const view = document.createElement('button');
+            view.type = 'button';
+            view.className = 'anomaly-view';
+            view.textContent = `View ${topCat}`;
+            view.onclick = () => {
+                const search = document.getElementById('search-transactions');
+                search.value = topCat;
+                search.dispatchEvent(new Event('input'));
+                switchTab('transactions');
+            };
+            text.append(document.createElement('br'), view);
             banner.style.display = 'flex';
         }
     }
@@ -2603,3 +2617,13 @@ function initialize() {
 }
 
 initialize();
+// Hide the assistant button while the page is scrolling
+let chatScrollTimer;
+document.addEventListener('scroll', (e) => {
+    if (e.target.closest && e.target.closest('.modal')) return;
+    const bubble = document.getElementById('chat-toggle-btn');
+    if (!bubble) return;
+    bubble.classList.add('is-scrolling');
+    clearTimeout(chatScrollTimer);
+    chatScrollTimer = setTimeout(() => bubble.classList.remove('is-scrolling'), 700);
+}, { capture: true, passive: true });
