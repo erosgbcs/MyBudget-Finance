@@ -2401,3 +2401,5 @@ body.dark-theme .landing { --landing-bg:#050D1A; color:#fff; }
 body.dark-theme .landing-list li { background:#0E1D31; box-shadow:none; }
 body.dark-theme .landing-list span { color:#9FB0C7; }
 body.dark-theme .landing-btn { background:#16E0EE; color:#08192B; }
+.landing-title { margin:8px 4px 0; font-size:17px; color:inherit; }
+.landing-btn { position:sticky; bottom:calc(16px + env(safe-area-inset-bottom,0px)); flex:none; box-shadow:0 8px 22px rgba(8,25,43,.3); }
