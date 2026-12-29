@@ -34,6 +34,24 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
+    <section id="landing" class="landing" aria-label="Welcome to SentiMo">
+        <div class="landing-inner">
+            <div class="landing-hero">
+                <img src="icon-192.png" alt="" width="84" height="84">
+                <h1>SentiMo</h1>
+                <p>Every centavo counts.</p>
+            </div>
+            <ul class="landing-list">
+                <li><b>Track</b><span>Income and expenses in one place</span></li>
+                <li><b>Plan</b><span>Smart budgets and a money calendar</span></li>
+                <li><b>Save</b><span>Savings goals and an emergency fund</span></li>
+            </ul>
+            <button type="button" id="landing-start" class="landing-btn">Get started</button>
+        </div>
+    </section>
+    <script>
+        document.getElementById('landing-start').onclick = function () { document.getElementById('landing').remove(); };
+    </script>
     <div class="container">
         <!-- DYNAMIC STICKY HEADER -->
         <header>
