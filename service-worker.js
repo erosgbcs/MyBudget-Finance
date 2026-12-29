@@ -1,6 +1,6 @@
 // Bump this version number every time you make changes to your files!
 // e.g., change v86 to v87
-const CACHE_NAME = 'mybudget-v91';
+const CACHE_NAME = 'mybudget-v92';
 
 const ASSETS_TO_CACHE = [
   './',
