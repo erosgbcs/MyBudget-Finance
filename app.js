@@ -280,7 +280,7 @@ function setDensity(densityVal) { if (!['comfortable', 'compact'].includes(densi
 
 // ---------- Navigation ----------
 const tabTitles = {
-    home: 'MyBudget', transactions: 'Transactions', charts: 'Charts', more: 'More',
+    home: 'SentiMo', transactions: 'Transactions', charts: 'Charts', more: 'More',
     accounts: 'Accounts', savings: 'Savings', loans: 'Loans', bills: 'Bills', budget: 'Smart Budget', calendar: 'Money Calendar', emergency: 'Emergency Fund', subscriptions: 'Subscriptions', settings: 'Settings'
 };
 const subPages = ['accounts', 'savings', 'loans', 'bills', 'budget', 'calendar', 'emergency', 'subscriptions', 'settings'];
@@ -297,7 +297,7 @@ function switchTab(tabId, activeNav = tabId) {
     const activeNavItem = document.querySelector(`.nav-item[data-tab="${activeNav}"]`);
     if (activeNavItem) activeNavItem.classList.add('active');
 
-    document.getElementById('page-title').textContent = tabTitles[tabId] || 'MyBudget';
+    document.getElementById('page-title').textContent = tabTitles[tabId] || 'SentiMo';
     document.getElementById('back-btn').style.display = subPages.includes(tabId) ? 'flex' : 'none';
     document.getElementById('header-add-btn').style.display = addPages.includes(tabId) ? 'flex' : 'none';
 
@@ -1638,7 +1638,7 @@ function updateBillBadge() {
             badge.textContent = upcoming.length;
             badge.style.display = 'flex';
             if (notificationsEnabled && Notification.permission === 'granted') {
-                new Notification('MyBudget Reminder', { body: `You have ${upcoming.length} bill(s) due within 3 days.` });
+                new Notification('SentiMo Reminder', { body: `You have ${upcoming.length} bill(s) due within 3 days.` });
             }
         } else {
             badge.style.display = 'none';
@@ -1668,7 +1668,7 @@ function backupData() {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `mybudget-backup-v${data.backupVersion}-${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `sentimo-backup-v${data.backupVersion}-${new Date().toISOString().slice(0, 10)}.json`;
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         showToast('Complete backup downloaded!', 'success');
@@ -1733,7 +1733,7 @@ function exportCSV() {
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `mybudget-transactions-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `sentimo-transactions-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     showToast('CSV exported successfully!', 'success');
 }
@@ -1756,7 +1756,7 @@ function restoreData(file) {
         try {
             const data = JSON.parse(e.target.result);
             validateBackupData(data);
-            if (!confirm('Restore this backup and replace the matching MyBudget records? A recovery snapshot of your current data will be saved first.')) return;
+            if (!confirm('Restore this backup and replace the matching SentiMo records? A recovery snapshot of your current data will be saved first.')) return;
 
             createPreRestoreRecoverySnapshot();
 

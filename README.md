@@ -1,6 +1,6 @@
-# MyBudget 📊✨
+# SentiMo 📊✨
 
-MyBudget is an iOS-inspired personal-finance Progressive Web App (PWA). It helps you record income and expenses, organize money across accounts, plan budgets, build savings habits, track bills and loans, and review your financial position from a responsive interface.
+SentiMo is an iOS-inspired personal-finance Progressive Web App (PWA). It helps you record income and expenses, organize money across accounts, plan budgets, build savings habits, track bills and loans, and review your financial position from a responsive interface.
 
 The frontend is built with HTML, CSS, and vanilla JavaScript. Financial records and preferences are stored in the browser on the device using `localStorage`. Optional AI features send the relevant prompt and financial context to the configured AI proxy; see [Privacy and data](#-privacy-and-data) before enabling them.
 

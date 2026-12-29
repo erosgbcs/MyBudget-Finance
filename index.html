@@ -3,8 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>MyBudget — Personal Finance</title>
-    <meta name="description" content="Track your money, manage budgets, and build better financial habits with MyBudget.">
+    <title>SentiMo — Personal Finance</title>
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <meta name="description" content="Track your money, manage budgets, and build better financial habits with SentiMo.">
     <link rel="stylesheet" href="style.css">
     <style>
         .score-ring {
@@ -21,7 +23,7 @@
         #quick-add-list::-webkit-scrollbar { display: none; }
     </style>
     <link rel="manifest" href="manifest.json">
-    <!-- Match the browser and installed-app chrome to the MyBudget forest theme. -->
+    <!-- Match the browser and installed-app chrome to the SentiMo theme. -->
     <meta name="theme-color" content="#16E0EE">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -39,7 +41,7 @@
                 <button id="back-btn" class="header-icon-btn" style="display: none;" aria-label="Go back">
                     <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
                 </button>
-                <h1 id="page-title">MyBudget</h1>
+                <h1 id="page-title">SentiMo</h1>
             </div>
             <div class="header-right">
                 <!-- Contextual Add Button (Hidden by default, shown via JS) -->
@@ -567,7 +569,7 @@
         <div id="pwa-install-banner" style="display: none; position: fixed; bottom: calc(var(--nav-content-height) + var(--safe-bottom) + 20px); left: 16px; right: 16px; background: var(--card-bg); border-radius: var(--radius-lg); padding: 16px; box-shadow: var(--shadow-floating); z-index: 1500; border: 1px solid var(--separator); animation: slideUp 0.4s ease;">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
                 <div>
-                    <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 4px; color: var(--text-primary);">Install MyBudget</h3>
+                    <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 4px; color: var(--text-primary);">Install SentiMo</h3>
                     <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.4;">Add to your Home Screen for the full app experience.</p>
                 </div>
                 <button id="close-pwa-banner" style="background: var(--fill-3); border: none; border-radius: 50%; width: 24px; height: 24px; color: var(--text-secondary); cursor: pointer; display: flex; align-items: center; justify-content: center;">&times;</button>
@@ -582,7 +584,7 @@
         <div id="lock-screen" class="modal-overlay" style="z-index: 9999; display: none; align-items: center; backdrop-filter: blur(10px); background: rgba(0,0,0,0.8);">
             <div class="modal glass" style="max-width: 300px; text-align: center; padding: 30px 20px;">
                 <h2 style="margin-bottom: 10px;"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> App Locked</h2>
-                <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 14px;">Enter your 4-digit PIN to access MyBudget</p>
+                <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 14px;">Enter your 4-digit PIN to access SentiMo</p>
                 <input type="password" id="unlock-pin-input" maxlength="4" inputmode="numeric" pattern="[0-9]*" style="text-align: center; font-size: 32px; letter-spacing: 12px; padding: 10px; margin-bottom: 20px; border-radius: var(--radius-md);">
                 <button id="unlock-btn" class="btn">Unlock</button>
                 <p id="pin-error" style="color: var(--expense-color); font-size: 13px; margin-top: 10px; display: none;">Incorrect PIN. Try again.</p>

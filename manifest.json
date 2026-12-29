@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "MyBudget",
-  "short_name": "MyBudget",
+  "name": "SentiMo",
+  "short_name": "SentiMo",
   "description": "Personal finance, expense tracking, and budget management web application.",
   "start_url": "./",
   "scope": "./",
